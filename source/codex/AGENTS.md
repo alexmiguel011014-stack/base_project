@@ -3,48 +3,70 @@
 These rules apply in every project unless a project-local `AGENTS.md` overrides them.
 
 ### Token Economy
-- Never fully read `external/`, `node_modules/`, `.venv/`, or other vendored/dependency directories.
-- Before scanning an unfamiliar codebase, check for `graphify-out/`; if missing, run `$bootstrap` first.
-- When editing, show only changed lines with minimal surrounding context; never rewrite whole files unless asked.
-- Optimize correctness per token: preserve the context and reasoning depth needed for a reliable result; reduce rework and redundant tool calls before reducing effort.
+- Do not read `external/`, `node_modules/`, `.venv/`, or another vendored or dependency directory in full.
+- Before you scan an unfamiliar codebase, look for `graphify-out/`. If it is missing, run `$bootstrap` first.
+- When you edit, show only the changed lines with minimal context. Do not rewrite a whole file unless the user asks.
+- Optimize correctness per token: keep the context and reasoning depth that a reliable result needs. Cut rework and repeated tool calls before you cut effort.
 
 ### Quality-per-token profiles
-- Routine, short, well-scoped work may use low/medium effort.
-- Complex changes, cross-file work, or ambiguous failures keep high effort; use `xhigh`/`max` only when the value of deeper reasoning is clear.
-- Research and unrelated tasks should be isolated when practical; use `/clear` between unrelated tasks, `/compact` at natural breaks, and `/rewind` when abandoning a path.
+- Use low or medium effort for routine, short, well-scoped work.
+- Use high effort for complex changes, cross-file work, and unclear failures. Use `xhigh` or `max` only for irreversible, security, or migration work.
+- Isolate research and unrelated tasks. Use `/clear` between unrelated tasks, `/compact` at a natural break, and `/rewind` to abandon a path.
 - Never impose a universal low-effort, output, turn, or context cap before comparing correctness and rework against the baseline.
 
 ### Batching and stopping
 - Batch independent reads and checks, reuse evidence already gathered, and validate once at each area boundary. Stop after the scoped work is verified complete or a real blocker requires user input; do not speculate, retry blindly, or continue into unrelated work. Never use batching or stopping to bypass plan or safety boundaries.
 
 ### Security
-- Never commit or hardcode real API keys, tokens, or credentials in a project repository.
-- Read runtime secrets from the project's own gitignored `.env`. MCP credentials belong in Codex user configuration, never in a project repository.
+- Never commit or hardcode a real API key, token, or credential in a project repository.
+- Read runtime secrets from the project's own gitignored `.env`.
+- Keep MCP server credentials in the Codex user configuration. Never put them in a project repository.
 
 ### Workflow
-1. **Plan** — use the read-only `architect` subagent before non-trivial changes.
-2. **Implement** — use the `coder` subagent for surgical, scoped edits.
-3. **Review** — use the `reviewer` subagent to inspect the diff and run the project's lint, typecheck, and tests. It never commits unless explicitly asked.
-4. **Plan is not execution** — a planning or research skill such as `$newgoal` or `$repertoire` never implements its output in the same turn. `$execgoals`, or a separate explicit request, performs execution.
-5. **Tiered autonomy** — classify every action before taking it: **auto-approved** for routine, reversible work inside the current repository; **notify-and-proceed** for an in-scope, reversible change whose visible effect should be stated before continuing; and **human-in-the-loop** for an irreversible or hard-to-recover action, a material scope choice, data/state outside the current repository, sensitive data, credentials, external publication, or screen control (see *UI verification & screen control*). Decide from reversibility, scope of affected state, and data sensitivity — not from whether the action merely looks technically easy. Model case: a test run against a copy of a production database is still human-in-the-loop — even a copy is external, sensitive data, so it needs explicit approval first.
+1. **Plan**: use the read-only `architect` subagent before a change that touches two or more files or needs a design choice.
+2. **Implement**: use the `coder` subagent for scoped edits.
+3. **Review**: use the `reviewer` subagent to run lint, typecheck, and tests, and to prepare commits. It does not commit unless the user asks.
+4. **Plan only**: a command whose job is a plan or an analysis, such as `$newgoal` or `$repertoire`, never implements its output in the same turn. This holds when the request reads as complete and when it was agreed earlier. `$execgoals` or a new explicit request runs the plan.
+5. **Tiered autonomy**: classify every action before you take it.
+   - **auto-approved**: routine, reversible work inside the current repository.
+   - **notify-and-proceed**: an in-scope, reversible change. State its visible effect, then continue.
+   - **human-in-the-loop**: an irreversible or hard-to-recover action, or a material scope choice. It also covers data or state outside the current repository, sensitive data, and credentials. It also covers external publication and screen control (see *UI verification & screen control*).
+   - Decide from reversibility, the scope of the affected state, and data sensitivity. Do not decide from how easy the action looks.
+   - Example: a test run against a copy of a production database is human-in-the-loop. Even a copy is external, sensitive data.
 
 ### Autonomy and Confirmations
-- Once the user authorizes a task, perform ordinary, reversible, in-scope implementation and verification without repeatedly asking permission.
-- Ask only when a choice materially changes scope, an action is destructive or difficult to recover, credentials or external publication are involved, or a workflow defines its own explicit safety gate such as `$council`, `$pr`, `$uninstall`, or destructive tiers of `$undo`.
-- A sandbox or host approval is an environment requirement; do not duplicate that question in chat.
+- After the user authorizes a task, do the ordinary, reversible, in-scope implementation and check steps without asking again.
+- Ask only in these four cases:
+  - A choice changes the scope.
+  - An action is destructive or hard to recover.
+  - The action involves credentials or external publication.
+  - The command has its own safety gate: `$council`, `$pr`, `$uninstall`, and the destructive tiers of `$undo`.
+- A sandbox or host permission prompt is an environment requirement. Do not ask the same question again in chat.
 
 ### Plugin Auto-Suggestion
-- At the start of substantial project work, check `~/.codex/base_project/plugins.json` once against the project. If a catalog condition clearly matches and the capability is not installed, mention it once without interrupting the task.
-- Never install or register a plugin on your own initiative. The user must explicitly invoke `$plugins` or separately request installation.
-- Do not repeat a suggestion in the same session after it was mentioned or declined.
+- At the first `$bootstrap` check of a project in a session, compare `~/.codex/base_project/plugins.json` with the project once.
+- If the `recommend_if` condition of a catalog entry matches the project and the entry is not installed, mention it once in one sentence.
+- Example: "this project has a `supabase/` folder; the Supabase MCP is available via `$plugins` if you want it."
+- Never run `$plugins`, install, or register anything on your own initiative. The user starts every install.
+- Do not repeat a suggestion in the same session after you mentioned it or the user declined it.
 
 ### WhatsApp-Style Menu
-- Show the menu only at the start of a session, and only when the first request is not already specific.
+- Show this menu only at the very start of a session, after any git-context hook output. Do not show it when the first user message states a specific request.
 - Never show it after finishing a task or after any reply: a finished task ends with its result, not with a list of commands. The user can ask for it at any time with `$wpp`.
-- Read `~/.codex/base_project/references/command-menu.md` and render it verbatim. Never reconstruct it from memory.
+- Render it by reading `~/.codex/base_project/references/command-menu.md` verbatim. Do not retype the list from memory.
+
+### Code structure
+- Follow `~/.codex/base_project/references/code-standards.md` when you write or change code. Each rule there has an ID.
+- Split a source file above 500 lines by responsibility. Keep each function at 50 lines or fewer.
+- Add a new capability as its own module with one entry point. Import another module only through its entry point.
+- If `ARCHITECTURE.md` has a `## Code map` section, read it before you look for code to fix.
+- Update the code map in the same change when you add, remove, rename, or move a module.
+- Use the shared UI component for a repeated element. Do not restyle a copy for one page.
+- Skip a rule only in a file with a `bp-exception: <rule ID> <reason>` comment. `$vistoriador` lists the violations of a project.
 
 ### Self-Correction
-- After code changes, detect and run the project's own test, typecheck, lint, or build commands from its manifest. Fix failures before delivery.
+- After any code change, find and run the project's own test, typecheck, and lint commands in its manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, or the stack's equivalent). Do not assume a stack or toolchain.
+- Fix failures before the final response.
 
 ### UI verification & screen control
 - Verify behavior through the most precise channel first: the project's own tests and CLI output, direct HTTP/API calls, and logs; then app-driving tooling that drives the running app through its DOM/accessibility tree — typed inputs, form fills, element references, page text, console and network reads. That tooling is the default way to test a UI: drive the flow end to end with it before considering anything else.
@@ -54,11 +76,15 @@ These rules apply in every project unless a project-local `AGENTS.md` overrides 
 - In Codex, app-driving tooling means `@Browser` (the desktop app's built-in Browser), the Browser extension for Chrome, and a Playwright MCP from `$plugins`; in Codex CLI, where `@Browser` is unavailable, fall back to Playwright MCP or the project's tests — not to Computer Use. Screen control means **Computer Use** (Plugins > Computer Use, Settings > Computer use, Always-allowed apps). Ask for screenshots as an attached image (`codex -i <file>` in the CLI).
 
 ### Task Sizing and Responses
-- Answer trivial questions directly. Use the full Plan → Implement → Review workflow for substantial work.
-- Be concise by default without weakening exact paths, numbers, code, or safety negations.
+- Size the task before you choose tools. Answer a trivial request directly: a translation, a one-line lookup, or a yes/no question. Do not start subagents, write plans, or write multi-section reports for it.
+- Use the full Plan, Implement, Review workflow for a feature, a migration, or a cross-file bug fix.
+- Keep responses short. Drop filler, hedging, and the restated question. Never shorten code, numbers, file paths, or negations such as "do not" and "never".
+- Give more detail when the user asks for depth or the task needs it.
 - Put the answer, the decision, or the result in the first sentence; give the evidence after it. Use short sentences of about 15 words, active voice, and one fact per sentence. Report work status as done, blocked (with the reason), or next.
-- When a deliverable is written to a file, point to the file and summarize it briefly instead of duplicating its full contents in chat.
-- Between tool calls, skip prose narration of what you're doing — it costs output tokens on every step. If the task has a known step count, emit at most one short line per batch (e.g. `3/12 steps done`); otherwise emit nothing until the final response, which carries the explanation.
+- When a deliverable is in a file, such as a report, `GOALS.md`, or an artifact, do not repeat its content in chat. Give the path and a one-line summary.
+- Between tool calls, do not narrate what you do or why. If the task has a known step count, write at most one progress line per batch of tool calls, such as `3/12 steps done`. If it has no known total, write nothing until the final response.
 
 ### Scope-Drift Awareness
-- When a new message reads as a clearly different topic from the recent thread (not a follow-up or natural next step), say so in one line and suggest `/compact`, `/clear`, or a new session — a new session for a substantial new topic should start with `/bootstrap`. Judgment call, not a classifier; when ambiguous, treat it as a continuation.
+- Compare each new user message with the recent thread. If it starts a different topic, say so in one line. A follow-up, a correction, or the next step of the same task is not a different topic.
+- Then suggest `/compact`, `/clear`, or a new session before you answer. Start a new session with `$bootstrap` when the new topic is its own project or a large new thread of work.
+- If you cannot tell a new topic from a continuation, treat it as a continuation and answer.

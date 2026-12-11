@@ -14,7 +14,7 @@ Um instalador (`dev/scripts/install.ps1` / `install.sh`) que copia arquivos de `
 para `~/.claude/`, `~/.codex/`, `~/.agents/skills/` e `~/.config/opencode/` — nada mais.
 Não é um servidor rodando o tempo todo, não é um pacote npm publicado, não escreve nada
 dentro de projetos que o usam. O "produto" real são os arquivos que acabam instalados:
-regras globais, 3 subagentes, **21 comandos**, um catálogo de plugins opcionais e 5 hooks
+regras globais, 3 subagentes, **22 comandos**, um catálogo de plugins opcionais e 5 hooks
 com comportamento real. (O dashboard web existiu até o ROADMAP item 13 — removido por
 completo, ver histórico lá. O unified config layer do GOALS 6 está estacionado desde a
 v1.2.0 — ver ROADMAP item 55.) Versão rastreada via `package.json`
@@ -31,7 +31,7 @@ base_project/
 │   ├── opencode-instructions.md→ linkado de ~/.config/opencode/opencode.jsonc
 │   ├── claude/
 │   │   ├── agents/*.md         → ~/.claude/agents/       (architect, coder, reviewer)
-│   │   ├── commands/*.md       → ~/.claude/commands/     (21 comandos — ver README.md § Commands pra lista completa)
+│   │   ├── commands/*.md       → ~/.claude/commands/     (22 comandos — ver README.md § Commands pra lista completa)
 │   │   └── references/        → ~/.claude/base_project/references/ (ai-writing-standard.md, project-standards.md,
 │   │                            cdp-verification.md, command-menu.md, goal-types/*.md —
 │   │                            build/fix/feature/process/research, lidos pelos comandos)
@@ -40,7 +40,7 @@ base_project/
 │   │   ├── command/*.md        → ~/.config/opencode/commands/  (perfil "dense", default — mesmos
 │   │   │                        comandos, formato opencode)
 │   │   ├── command-lite/*.md   → ~/.config/opencode/commands/  (perfil "lite", opt-in via
-│   │   │                        `--opencode-commands lite` / `-OpencodeCommands lite` — mesmos 21
+│   │   │                        `--opencode-commands lite` / `-OpencodeCommands lite` — mesmos 22
 │   │   │                        nomes de comando, reescritos como checklist plano sem prosa/
 │   │   │                        justificativa embutida, pra modelos fracos que perdem o fio em
 │   │   │                        instrução condicional densa; nunca os dois instalados juntos)
@@ -52,7 +52,7 @@ base_project/
 │   ├── codex/
 │   │   ├── AGENTS.md            → bloco gerenciado em ~/.codex/AGENTS.md
 │   │   ├── agents/*.toml        → ~/.codex/agents/ (architect, coder, reviewer)
-│   │   ├── skills/*/SKILL.md    → ~/.agents/skills/ (mesmos 21 workflows; invocação `$nome`)
+│   │   ├── skills/*/SKILL.md    → ~/.agents/skills/ (mesmos 22 workflows; invocação `$nome`)
 │   │   └── references/          → ~/.codex/base_project/references/ (menu Codex;
 │   │                              cdp-verification.md e standards/goal-types compartilhados)
 │   ├── plugins.json            → ~/.claude/base_project/plugins.json (+ cópia opencode)
@@ -143,7 +143,7 @@ no ROADMAP: reimplementar como texto, não instalar a skill de terceiro.
 
 ---
 
-## 4. Os 21 comandos
+## 4. Os 22 comandos
 
 Arquivos: `source/claude/commands/*.md` + `source/opencode/command/*.md` +
 `source/codex/skills/*/SKILL.md`. Só o lado
@@ -154,7 +154,7 @@ perfil (modelo fraco/gratuito perdendo o fio em instrução condicional densa) �
 de quem roda opencode com um backend não-Claude.
 
 No Codex, workflows reutilizáveis são **skills**, não comandos customizados de topo. Portanto
-os mesmos 21 nomes usam `$nome` (`$wpp`, `$scanproject`, `$ship`); eles também aparecem no
+os mesmos 22 nomes usam `$nome` (`$wpp`, `$scanproject`, `$ship`); eles também aparecem no
 seletor de slash commands do Codex. `/prompts:nome` é outra categoria (prompt customizado) e
 não foi usada porque perderia descoberta implícita e o empacotamento progressivo das skills.
 
@@ -167,7 +167,8 @@ Pattern: a modifier is a token the host command recognizes — the mechanism `/n
 | `/execgoals` | Executa o `GOALS.md` ativo item por item, na ordem que `/newgoal` escreveu, parando em "plan drift" quando a âncora do plano não bate mais com o arquivo; item já especificado vai direto pro `coder`, e `architect` só entra quando ainda há decisão de design. Só marca item como feito depois de verificar de verdade e checa a estrutura após cada lote de edição. |
 | `/scanproject` | Avalia um projeto existente contra `references/project-standards.md`, reporta achados com severidade e arquivo/linha. Read-only — nunca corrige. |
 | `/cleanproject` | Avalia organização de arquivo/pasta (arquivo morto, estrutura fora de convenção, duplicação) e propõe reorganização. Read-only — nunca move/apaga nada. |
-| `/fixproject` | Corrige os achados do `/scanproject` e/ou `/cleanproject` (rodando o que faltar primeiro), com reverificação real de cada correção antes de reportar "resolvido". |
+| `/vistoriador` | Vistoria o projeto contra `references/code-standards.md`: arquivo acima de 500 linhas, função acima de 50, fronteira de módulo, `## Code map` no `ARCHITECTURE.md` e consistência de UI. `hooks/vistoria.js` e `hooks/vistoria-rules.js` fazem as checagens determinísticas; o resto vem do linter do projeto e da leitura dos arquivos. Read-only; `/fixproject vistoriador` corrige. |
+| `/fixproject` | Corrige os achados do `/scanproject`, `/cleanproject` e/ou `/vistoriador` (rodando o que faltar primeiro), com reverificação real de cada correção antes de reportar "resolvido". |
 | `/undo` | Reverte o último lote de mudança — não commitada, arquivo novo não rastreado, ou o último commit — com confirmação em tiers separados por risco. Nunca `git reset --hard`/force-push sem um gate explícito à parte; commit já enviado é desfeito com `git revert`, nunca reescrito. |
 | `/ship` | Commita e sobe as mudanças do projeto atual pro remoto — confere prontidão (estado limpo, sem segredo, lint/teste passando, remoto configurado) antes, guia passo a passo em cada bloqueio. Nunca força push, nunca resolve conflito sozinho. |
 | `/pr` | Abre um pull request pra branch atual — rascunha título/corpo a partir do range de commits real contra a branch base, confirma antes de criar. O passo que o próprio `/ship` (passo 9) já menciona mas nunca executa. |
@@ -501,6 +502,8 @@ Codex reutilizam esse caminho compartilhado.
   idempotente e preservação de hooks/skills do usuário
 - `project-rules.test.js` — chave do projeto (worktrees compartilham), armazenamento, trava de regras protegidas, âncora e `stale`, limite do bloco, `adopt` e o hook `SessionStart` (inclui `compact`)
 - `rulesonproject-command.test.js` — contrato do comando nas 4 variantes, Tier D do `/uninstall` e matcher `compact` nos instaladores
+- `vistoria.test.js` — checagens determinísticas do `/vistoriador` (CS1, UI1, UI3, MAP1, MAP4, `bp-exception`) e o CLI
+- `vistoriador-command.test.js` — contrato do comando nas 4 variantes, a referência `code-standards.md` e a seção `Code structure` dos três blocos de regras globais
 - `lean-agent-docs.test.js` — contrato do GOALS 21: referência ai-writing-standard idêntica nas duas cópias, executor-v1 nos quatro `newgoal`/`execgoals`, bullet BLUF uma vez em cada regra global, goal-types com o parágrafo do `check:`, regras do lint.
 - `ui-verification-rule.test.js` — paridade byte a byte da seção `### UI verification &
   screen control` nos três blocos globais, posicionamento correto, vocabulário por runtime,

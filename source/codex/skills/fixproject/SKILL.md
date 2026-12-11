@@ -1,7 +1,7 @@
 ---
 # base_project:managed
 name: fixproject
-description: Implement and verify findings from $scanproject or $cleanproject. Use when the user explicitly asks to fix project findings, not merely diagnose them.
+description: Implement and verify findings from $scanproject, $cleanproject, or $vistoriador. Use when the user explicitly asks to fix project findings, not merely diagnose them.
 ---
 
 Apply project fixes with before-and-after evidence.
@@ -11,6 +11,7 @@ Apply project fixes with before-and-after evidence.
 
 
 1. Reuse findings already established in the conversation or a report. If none exist, run the read-only `$scanproject` workflow first.
+   If the user asks to fix `$vistoriador` findings, run the read-only `$vistoriador` workflow instead. Fix each finding by its rule ID in `~/.codex/base_project/references/code-standards.md`. When a fix adds, moves, or renames a module, update `## Code map` in `ARCHITECTURE.md` in the same pass.
 2. Present the concrete findings to be fixed. An explicit `$fixproject` invocation authorizes ordinary reversible fixes in that scope; ask only if the scope is ambiguous or an item is destructive/hard to reverse. Do not silently include unrelated cleanup.
    If a fix requires a decision only the user can make, ask instead of guessing.
 3. For non-trivial work, use the `architect` subagent before delegating surgical implementation to `coder`; use the current thread when those subagents are unavailable.

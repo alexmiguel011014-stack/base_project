@@ -1,6 +1,6 @@
 ---
 # base_project:managed
-description: Fix the findings from /scanproject or /cleanproject (lite). Runs the scan if none exists, then applies fixes and re-verifies each one.
+description: Fix the findings from /scanproject, /cleanproject, or /vistoriador (lite). Runs the scan if none exists, then applies fixes and re-verifies each one.
 ---
 
 Fix the issues found by `/scanproject` and/or `/cleanproject`. Verify each fix directly — never assume a patch worked just because it applied.
@@ -11,7 +11,7 @@ Fix the issues found by `/scanproject` and/or `/cleanproject`. Verify each fix d
 
 STEP 1 — If $ARGUMENTS names which findings to focus on (e.g. "just the security ones"), use only those. Otherwise fix everything reported.
 
-STEP 2 — Run `/scanproject` and/or `/cleanproject` first, whichever matches. If one already ran in this same conversation and the project hasn't changed since, reuse those findings — otherwise re-run. For a `/cleanproject` finding that moves a file, update every import/reference to the old path in the same pass, not as a follow-up.
+STEP 2 — Run `/scanproject` and/or `/cleanproject` first, whichever matches. If one already ran in this same conversation and the project hasn't changed since, reuse those findings — otherwise re-run. For a `/cleanproject` finding that moves a file, update every import/reference to the old path in the same pass, not as a follow-up. If the user asks to fix `/vistoriador` findings, run `/vistoriador` instead. Fix each finding by its rule ID in `~/.config/opencode/base_project/references/code-standards.md`. When a fix adds, moves, or renames a module, update `## Code map` in `ARCHITECTURE.md` in the same pass.
 
 STEP 3 — For each finding, ordered critical first:
 - Plan the fix. A trivial fix (missing `.gitignore` line, missing `.env.example`) applies directly. Anything bigger, plan then implement.

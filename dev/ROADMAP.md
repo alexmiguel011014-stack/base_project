@@ -2573,6 +2573,12 @@ apontando para o pacote instalado. Distribuir o base_project como plugin nativo 
 Codex têm marketplaces) ficou para um estudo (`dev/estudo-distribuicao-plugins-2026.md`) e uma
 decisão do dono; este plano não migra nada.
 
+## 62. Padrão de código, consistência de UI e `/vistoriador` (GOALS 24) (2026-12-11)
+
+**Contexto**: o dono pediu regras clássicas de código (o limite de 500 linhas por arquivo e afins), consistência entre abas e telas, código por módulos com um mapa de código, e um comando que aponte onde cada projeto foge disso. Pediu também regras globais mais objetivas, sem duas leituras possíveis.
+
+**Decisões**: nova referência `code-standards.md` com IDs de regra e limites numéricos com fonte (ESLint, Biome, McCabe/NIST, Parnas, regra de três, heurística 4 da NN/g, Design Tokens 2025.10). Exceção só por comentário `bp-exception: <ID> <motivo>`. Mapa de código em `## Code map` no `ARCHITECTURE.md`. 22º comando `/vistoriador`, só leitura; `hooks/vistoria.js` faz as checagens determinísticas e `/fixproject vistoriador` corrige. Os três blocos de regras globais foram reescritos no padrão de escrita para IA, sem mudar o texto travado por teste (UI e controle de tela, Batching, menu, BLUF). Os 4 arquivos do próprio base_project acima de 500 linhas ficam para uma decisão do dono.
+
 ---
 
 ## Decisões já tomadas (histórico, não reabrir sem motivo novo)

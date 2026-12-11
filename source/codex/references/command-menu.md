@@ -13,7 +13,8 @@ O que você deseja fazer agora?
 - `$scanproject` — audita identidade, CI, testes, lint, segurança básica e estrutura. Comece aqui.
 - `$audit` — aprofunda a parte de segurança: vulnerabilidades de dependência, pacotes desatualizados, secrets expostos.
 - `$cleanproject` — procura arquivos mortos, pastas erradas e duplicação sem alterar nada.
-- `$fixproject` — corrige os achados de `$scanproject` e `$cleanproject` e verifica cada correção; os contratos de escopo e decisão são testados localmente; aceita o modificador `cdp` para comprovar a UI em um navegador real e isolado via CDP.
+- `$vistoriador` — aponta onde o código foge do padrão do base_project: arquivo acima de 500 linhas, módulo misturado, mapa de código ausente, botão ou tela diferente do resto; mostra arquivo, linha e como arrumar, sem mudar nada.
+- `$fixproject` — corrige os achados de `$scanproject`, `$cleanproject` e `$vistoriador` e verifica cada correção; os contratos de escopo e decisão são testados localmente; aceita o modificador `cdp` para comprovar a UI em um navegador real e isolado via CDP.
 - `$undo` — reverte o último lote de mudanças com confirmações separadas por risco.
 - `$ship` — valida, commita e envia as mudanças sem force-push nem resolução automática de conflitos; a segurança é coberta por um harness local sem API paga.
 - `$pr` — prepara e abre um pull request da branch atual, sempre confirmando título e corpo.

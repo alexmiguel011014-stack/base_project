@@ -1,6 +1,6 @@
 ---
 # base_project:managed
-description: Fix the findings from /scanproject or /cleanproject. Runs the scan if none exists yet, then applies fixes and re-verifies each one.
+description: Fix the findings from /scanproject, /cleanproject, or /vistoriador. Runs the scan if none exists yet, then applies fixes and re-verifies each one.
 ---
 
 Fix the issues found by `/scanproject` and/or `/cleanproject`, with real before/after
@@ -21,6 +21,10 @@ verification — not just applying a patch and assuming it worked.
    changed since). For `/cleanproject` findings that involve moving a file, treat the
    move itself as the fix — update every import/reference to the old path in the same
    pass, not as a follow-up.
+   If the user asks to fix `/vistoriador` findings, run `/vistoriador` instead. Fix each
+   finding by its rule ID in `~/.config/opencode/base_project/references/code-standards.md`. When a
+   fix adds, moves, or renames a module, update `## Code map` in `ARCHITECTURE.md` in the
+   same pass.
 
 3. For each finding, ordered critical first:
    - Plan the fix. For anything beyond a trivial one-line change, use `@architect`

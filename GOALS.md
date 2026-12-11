@@ -10,7 +10,7 @@ This is the active execution context for `/execgoals`. Completed plan bodies liv
 5. [**Usage Efficiency & Quality Loop**](#goals-12-usage-efficiency--quality-loop-base_project-process) — measure real usage first, then reduce waste without trading away correctness.
 
 ## Completed plans
-The completed bodies for GOALS 1–11, 13, 19, 20, 22 and 23 (and the superseded GOALS 14) are preserved in the [archive index](dev/goals-archive/README.md). Consult an individual archived plan only when its historic scope or evidence is relevant.
+The completed bodies for GOALS 1–11, 13, 19, 20, 22, 23 and 24 (and the superseded GOALS 14) are preserved in the [archive index](dev/goals-archive/README.md). Consult an individual archived plan only when its historic scope or evidence is relevant.
 
 `dev/ROADMAP.md` remains the chronological decision log; this file contains only work that `/execgoals` can still execute.
 
@@ -1913,3 +1913,33 @@ Owner items left open by archived plans. Mark them done here.
     4. If `node-compat (26)` fails: do not merge. Run `/newgoal` with the failing test output.
     5. If every job is green: merge the pull request. R17.27 (branch protection and the v1.2.0 tag) is next.
   - check: manual — the pull request page shows every job green, including `node-compat (24)`, `node-compat (26)`, and `install-test` on ubuntu, windows and macos.
+- [ ] **G24.19 Install and try /vistoriador on a real project** (GOALS 24)
+  - tier: user
+  - gate: ask
+  - after: G24.18
+  - files: none
+  - do:
+    1. Run `dev\scripts\install.ps1` in the base_project clone.
+    2. Open an existing project of yours with a UI. Run `/vistoriador`.
+    3. Read the report. Run `git status` in that project.
+  - check: manual — the report lists findings with rule ID, `file:line`, and a fix, and `git status` shows no change in the project
+
+- [ ] **G24.20 Re-anchor stale rule overrides** (GOALS 24)
+  - tier: user
+  - gate: ask
+  - after: G24.19
+  - files: none
+  - do:
+    1. In each project that has overrides, run `/rulesonproject list`.
+    2. For each override marked `stale`, run `/rulesonproject` again with the same rule text.
+  - check: manual — `/rulesonproject list` shows no `stale` override
+
+- [ ] **G24.21 Decide whether to split the four base_project files above 500 lines** (GOALS 24)
+  - tier: user
+  - gate: ask
+  - after: G24.18
+  - files: none
+  - do:
+    1. Read the CS1 findings of G24.18: `dev/scripts/usage-baseline.js`, `dev/scripts/cdp-smoke.js`, `dev/tests/cdp-modifier.test.js`, `dev/scripts/apply.js`.
+    2. Decide: run `/newgoal` for a split plan, or add a `bp-exception: CS1 <reason>` comment to each file.
+  - check: manual — the decision is written in this item
