@@ -62,5 +62,5 @@ test("harness runs without external model, network, or credential dependencies",
   assert.equal(result.ok, true);
   assert.equal(result.external_model_required, false);
   assert.equal(result.artifacts.total, 12);
-  assert.equal(result.scenarios.total, 16);
+  assert.equal(result.scenarios.total, 18);
 });

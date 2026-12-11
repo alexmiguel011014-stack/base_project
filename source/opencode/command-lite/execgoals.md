@@ -41,6 +41,6 @@ STEP 5 — Run the project's own test/lint/typecheck after each area finishes, n
 
 STEP 6 — If interrupted or partially done, resuming just works — read the current `[x]`/`[ ]` state and continue from the first open item. Never restart from zero, never redo something already checked off.
 
-STEP 7 — Report: what got built (by area), what's still open and why, and the current `GOALS.md` completion count. Never commit automatically — offer to prepare a commit once there's something worth committing, and wait for confirmation.
+STEP 7 — Report: what got built (by area), what's still open and why, and the current `GOALS.md` completion count. Then deliver by the `Delivery` rule in the global rules: if the project's tests pass, commit the files this run changed in one commit on the current branch. Do not push and do not open a pull request.
 
 $ARGUMENTS

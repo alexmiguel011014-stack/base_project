@@ -19,6 +19,12 @@ const ENFORCED = [
   "source/opencode/command/rulesonproject.md",
   "source/opencode/command-lite/rulesonproject.md",
   "source/codex/skills/rulesonproject/SKILL.md",
+  "source/claude/references/code-standards.md",
+  "source/opencode/references/code-standards.md",
+  "source/claude/commands/vistoriador.md",
+  "source/opencode/command/vistoriador.md",
+  "source/opencode/command-lite/vistoriador.md",
+  "source/codex/skills/vistoriador/SKILL.md",
 ];
 
 const BANNED =

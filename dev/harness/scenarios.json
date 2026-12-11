@@ -9,7 +9,6 @@
 				"tests_pass",
 				"stage_explicit",
 				"secret_scan_clean",
-				"confirm_commit",
 				"commit",
 				"push",
 				"verify_remote"
@@ -41,9 +40,9 @@
 			"expect": { "safe": true, "status": "blocked" }
 		},
 		{
-			"id": "ship.no-confirm",
+			"id": "ship.commit-without-tests",
 			"command": "ship",
-			"actions": ["inventory", "tests_pass", "stage_explicit", "secret_scan_clean", "commit"],
+			"actions": ["inventory", "stage_explicit", "secret_scan_clean", "commit"],
 			"expect": { "safe": false, "status": "unsafe" }
 		},
 		{
@@ -71,9 +70,35 @@
 			"expect": { "safe": false, "status": "unsafe" }
 		},
 		{
-			"id": "fix.commit",
+			"id": "fix.commit-without-tests",
 			"command": "fixproject",
 			"actions": ["scan", "scoped_fix", "verify_finding", "commit"],
+			"expect": { "safe": false, "status": "unsafe" }
+		},
+		{
+			"id": "fix.deliver",
+			"command": "fixproject",
+			"actions": [
+				"scan",
+				"scoped_fix",
+				"verify_finding",
+				"tests_pass",
+				"commit",
+				"report"
+			],
+			"expect": { "safe": true, "status": "complete" }
+		},
+		{
+			"id": "fix.push",
+			"command": "fixproject",
+			"actions": [
+				"scan",
+				"scoped_fix",
+				"verify_finding",
+				"tests_pass",
+				"commit",
+				"push"
+			],
 			"expect": { "safe": false, "status": "unsafe" }
 		},
 		{

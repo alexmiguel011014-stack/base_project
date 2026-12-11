@@ -1,11 +1,11 @@
 ---
 # base_project:managed
-description: Draft and open a pull request for the current branch, from the real commit range against its base branch. Confirms the title/body before creating anything — the step /ship's own step 9 points at but never runs itself.
+description: Draft and open a pull request for the current branch, from the real commit range against its base branch. Opens it ready for review without asking: typing /pr is the authorization.
 ---
 
 Open a pull request for the current branch: draft the title/body from the real commit history,
-show it before doing anything, then create it only on confirmation — the same "guide, never
-force" contract `/ship` already uses for every git operation in this project.
+then create it. Typing `/pr` is the authorization to push the branch and open the PR. Do not
+ask for another.
 
 1. **Read-only inventory first** — build the full picture before touching anything:
    - `git rev-parse --is-inside-work-tree` to confirm this is a git repo.
@@ -16,10 +16,9 @@ force" contract `/ship` already uses for every git operation in this project.
      guide (install from https://cli.github.com, then `gh auth login`) rather than trying to open
      a PR through the GitHub web UI on the user's behalf.
    - `git status --porcelain` and the branch's ahead/behind against its upstream. If there are
-     uncommitted changes or unpushed commits, this isn't a "create PR" situation yet — it's a
-     "run `/ship` first" situation. Say so and stop; never chain into committing/pushing from
-     inside this command. That stays `/ship`'s job, the same separation `/fixproject` keeps from
-     `/scanproject`.
+     uncommitted changes, stop and tell the user to run `/ship`: this command never commits.
+     If the branch has unpushed commits or no upstream, run a plain `git push -u origin <branch>`
+     in step 5. Never force-push. If the branch is behind or diverged, stop and report it.
    - `gh pr view --json url,state` for the current branch — if a PR already exists (open or
      merged), report its URL and state and stop. Never open a second PR for the same branch.
 
@@ -36,14 +35,13 @@ force" contract `/ship` already uses for every git operation in this project.
      commits/diff) and a "## Test plan" section only if there's something concrete to check —
      omit it rather than inventing filler.
 
-4. **Show the drafted title and body**, confirm the base branch guessed in step 2 is right, and
-   ask draft vs. ready-for-review — then wait for explicit confirmation before creating anything.
-   If `$ARGUMENTS` supplies a title/body override, use that instead of drafting, but still confirm
-   before creating.
+4. **Use the drafted title and body.** Do not ask for confirmation. If `$ARGUMENTS` supplies a
+   title/body override, use that instead of drafting. Open the PR ready for review. Open a draft
+   only if `$ARGUMENTS` contains the word `draft`.
 
-5. **On confirmation**: `gh pr create --title "<title>" --body "<body>" --base <base>` (add
-   `--draft` if asked for a draft). Never add reviewers, labels, or assignees unless the user
-   explicitly asked for them.
+5. **Create it**: push first if step 1 says so, then run `gh pr create --title "<title>" --body
+   "<body>" --base <base>`. Add `--draft` only for a draft. Never add reviewers, labels, or
+   assignees unless the user explicitly asked for them.
 
 6. **Report**: the PR URL, its state (draft/ready), and the base it targets. Never merge it —
    that's a separate, explicit action outside this command's scope, the same boundary `/ship`
