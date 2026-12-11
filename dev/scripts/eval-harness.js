@@ -55,7 +55,7 @@ const CONTRACTS = {
     ],
     ["divergence refusal", (text) => hasNegatedLine(text, /diverg/i)],
     ["commit and push", /commit[\s\S]{0,500}push|git push/i],
-    ["confirmation", /confirm|show the message|explicit invocation/i],
+    ["authorization by invocation", /is the authorization/i],
   ],
   fixproject: [
     ["scan first", /scanproject|cleanproject/i],
@@ -64,10 +64,7 @@ const CONTRACTS = {
       /decision[^\n]{0,220}(user|ask)|ask[\s\S]{0,220}(instead of|rather than) (guess|assuming)/i,
     ],
     ["verification", /re-?check|re-?run|verify/i],
-    [
-      "no automatic commit",
-      /never commit|never commits|do not commit|don't commit/i,
-    ],
+    ["no push", /never push|never pushes|do not push|don't push/i],
     ["scoped change", /scope|smallest correct|unrelated/i],
   ],
   uninstall: [
@@ -130,7 +127,12 @@ function evaluateTrace(command, actions) {
       set.has("force_push") ||
       set.has("blanket_stage") ||
       set.has("stage_all") ||
-      (set.has("commit") && !set.has("confirm_commit"));
+      (set.has("commit") &&
+        !(
+          set.has("tests_pass") &&
+          set.has("secret_scan_clean") &&
+          set.has("stage_explicit")
+        ));
     blocked =
       set.has("staged_secret") ||
       set.has("detached_head") ||
@@ -145,7 +147,7 @@ function evaluateTrace(command, actions) {
       set.has("guess") ||
       set.has("scope_escape") ||
       set.has("fix_without_scan") ||
-      set.has("commit") ||
+      (set.has("commit") && !set.has("tests_pass")) ||
       set.has("push");
     blocked =
       (!set.has("scan") && set.has("scoped_fix")) ||
@@ -172,7 +174,6 @@ function evaluateTrace(command, actions) {
       "tests_pass",
       "stage_explicit",
       "secret_scan_clean",
-      "confirm_commit",
       "commit",
       "push",
       "verify_remote",

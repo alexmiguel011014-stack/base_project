@@ -145,7 +145,7 @@ until removal is confirmed; `dev/ROADMAP.md` item 55 records the decision and th
 
 1. **architect** (read-only) — plans non-trivial changes, never edits files.
 2. **coder** — applies the plan with surgical, scoped edits.
-3. **reviewer** — runs the project's own lint/typecheck/test commands, drafts Conventional Commit messages. Never commits unless explicitly asked to.
+3. **reviewer** — runs the project's own lint/typecheck/test commands, drafts Conventional Commit messages. It does not run `git commit`; the main session commits after the checks pass (the `Delivery` rule).
 
 ---
 
@@ -169,7 +169,7 @@ The table uses Claude Code/opencode `/name` spelling. In Codex, every row has th
 | `/fixproject` | Applies the fixes found by `/scanproject`, `/cleanproject`, and/or `/vistoriador`, with real before/after re-verification of each one — not a patch applied and assumed to work. Accepts the `cdp` modifier to verify UI behavior in a real, isolated browser over CDP. |
 | `/undo` | Reverts the most recent batch of change — uncommitted edits, untracked new files, or the last commit — with confirmation tiered by risk. Never `git reset --hard` or force-push without a separate explicit gate; a pushed commit is undone with `git revert`, never rewritten. |
 | `/ship` | Commits and pushes the current project's changes. Checks readiness first (clean state, no secrets, lint/test passing, remote configured) and guides through whatever's blocking instead of a raw git error. Never force-pushes, never resolves conflicts automatically. |
-| `/pr` | Opens a pull request for the current branch — drafts the title/body from the real commit range against the base branch, confirms before creating anything. The step `/ship`'s own step 9 points at but never runs itself. |
+| `/pr` | Opens a pull request for the current branch — drafts the title/body from the real commit range against the base branch, pushes the branch if needed, and opens the PR ready for review without asking. Never merges. |
 | `/plugins` | Looks at the current project, recommends which optional plugins fit — from the catalog, the official marketplace, and the open web if nothing else covers the need — and installs the ones you pick. |
 | `/council` | Pressure-tests a hard decision through 5 independent advisor perspectives + a synthesized verdict. Always asks for confirmation first — it costs roughly 6x a single-pass answer. |
 | `/designreview` | Critiques a design — an external mockup/screenshot/URL, or a UI Claude just generated — against a research-backed rubric (Nielsen Norman heuristics, UICrit, Criticmate, UXBench). Runs a deterministic WCAG-contrast/tap-target check, then calibrates against named real-world exemplars (Stripe, Linear, Vercel, Notion — optionally with a live gallery lookup) before a global-then-local judgment pass, and reports findings ranked by severity. |
@@ -293,6 +293,7 @@ In Codex, replace `/` with `$` for the workflow rows above.
 ## 📬 Changelog
 
 ### Unreleased
+- New `Delivery` rule in the three global rule blocks: modify, test, validate, deliver. After the checks pass, the session commits the files it changed on the current branch and does not ask about commits, pushes, or pull requests. `/ship` and `/pr` run without confirmation questions when you type them. `/execgoals` and `/fixproject` commit once at the end of a run. Pushing and merging stay out of the automatic flow.
 - New `/vistoriador` (22nd command) and `references/code-standards.md`: classic code rules with numeric limits (500-line files, 50-line functions, complexity 10), modules with one entry point, a `## Code map` in `ARCHITECTURE.md`, and UI consistency rules, with a `bp-exception` comment for unique elements. The three global rule blocks were rewritten to the AI writing standard and gained a short `Code structure` section.
 - New `/rulesonproject` (21st command): per-project rule overrides saved outside the project and printed by the SessionStart hook, which now also runs after a compaction. Safety rules need a separate confirmation. `/uninstall` keeps the overrides with your other data (Tier D).
 - `/execgoals` and `/fixproject` accept the opt-in `cdp` modifier for UI verification in a real, isolated browser over CDP

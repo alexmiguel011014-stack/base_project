@@ -23,6 +23,6 @@ STEP 4a — CDP mode. If the current `/fixproject` invocation arguments contain 
 
 STEP 5 — Report per finding: fixed / skipped (with reason) / needs user input (with the question). Don't claim the project is clean unless every critical and medium finding is actually resolved and re-verified.
 
-STEP 6 — Never commit automatically. If fixes are ready, offer to prepare a commit message and wait for confirmation.
+STEP 6 — Deliver by the `Delivery` rule in the global rules: if the re-checks pass, commit the files this run changed in one commit on the current branch. Do not push and do not open a pull request.
 
 $ARGUMENTS

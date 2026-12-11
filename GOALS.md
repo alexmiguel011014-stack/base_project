@@ -10,7 +10,7 @@ This is the active execution context for `/execgoals`. Completed plan bodies liv
 5. [**Usage Efficiency & Quality Loop**](#goals-12-usage-efficiency--quality-loop-base_project-process) — measure real usage first, then reduce waste without trading away correctness.
 
 ## Completed plans
-The completed bodies for GOALS 1–11, 13, 19, 20, 22, 23 and 24 (and the superseded GOALS 14) are preserved in the [archive index](dev/goals-archive/README.md). Consult an individual archived plan only when its historic scope or evidence is relevant.
+The completed bodies for GOALS 1–11, 13, 19, 20, 22, 23, 24 and 25 (and the superseded GOALS 14) are preserved in the [archive index](dev/goals-archive/README.md). Consult an individual archived plan only when its historic scope or evidence is relevant.
 
 `dev/ROADMAP.md` remains the chronological decision log; this file contains only work that `/execgoals` can still execute.
 
@@ -1943,3 +1943,24 @@ Owner items left open by archived plans. Mark them done here.
     1. Read the CS1 findings of G24.18: `dev/scripts/usage-baseline.js`, `dev/scripts/cdp-smoke.js`, `dev/tests/cdp-modifier.test.js`, `dev/scripts/apply.js`.
     2. Decide: run `/newgoal` for a split plan, or add a `bp-exception: CS1 <reason>` comment to each file.
   - check: manual — the decision is written in this item
+
+- [ ] **G25.15 Install the new rules and try the flow in a throwaway project** (GOALS 25)
+  - tier: user
+  - gate: ask
+  - after: G25.14
+  - files: none
+  - do:
+    1. Run `dev\scripts\install.ps1` in the base_project clone.
+    2. Open a throwaway git project. Ask for a small change.
+    3. Run `git log -1` and `git status` in that project.
+  - check: manual — the change is committed on the current branch, no question about commit, push, or pull request appeared, and nothing was pushed
+
+- [ ] **G25.16 Re-anchor stale rule overrides** (GOALS 25)
+  - tier: user
+  - gate: ask
+  - after: G25.15
+  - files: none
+  - do:
+    1. In each project that has overrides, run `/rulesonproject list`.
+    2. For each override marked `stale`, run `/rulesonproject` again with the same rule text.
+  - check: manual — `/rulesonproject list` shows no `stale` override

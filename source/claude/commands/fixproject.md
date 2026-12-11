@@ -54,7 +54,8 @@ verification — not just applying a patch and assuming it worked.
    question). Do not claim the project is "clean" unless every critical and medium
    finding is actually resolved and re-verified.
 
-6. Never commit automatically — if fixes are ready, mention that `reviewer` can prepare a
-   commit message, same as any other change, but wait for explicit confirmation.
+6. Deliver by the `Delivery` rule in the global rules: if the re-checks pass, commit the files
+   this run changed in one commit on the current branch. Do not push and do not open a pull
+   request.
 
 $ARGUMENTS

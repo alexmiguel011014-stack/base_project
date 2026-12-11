@@ -25,7 +25,7 @@ These rules apply in every project unless a project-local `AGENTS.md` overrides 
 ### Workflow
 1. **Plan**: use the read-only `architect` subagent before a change that touches two or more files or needs a design choice.
 2. **Implement**: use the `coder` subagent for scoped edits.
-3. **Review**: use the `reviewer` subagent to run lint, typecheck, and tests, and to prepare commits. It does not commit unless the user asks.
+3. **Review**: use the `reviewer` subagent to run lint, typecheck, and tests, and to draft the commit message. It does not run `git commit`. See Delivery.
 4. **Plan only**: a command whose job is a plan or an analysis, such as `$newgoal` or `$repertoire`, never implements its output in the same turn. This holds when the request reads as complete and when it was agreed earlier. `$execgoals` or a new explicit request runs the plan.
 5. **Tiered autonomy**: classify every action before you take it.
    - **auto-approved**: routine, reversible work inside the current repository.
@@ -40,7 +40,7 @@ These rules apply in every project unless a project-local `AGENTS.md` overrides 
   - A choice changes the scope.
   - An action is destructive or hard to recover.
   - The action involves credentials or external publication.
-  - The command has its own safety gate: `$council`, `$pr`, `$uninstall`, and the destructive tiers of `$undo`.
+  - The command has its own safety gate: `$council`, `$uninstall`, and the destructive tiers of `$undo`.
 - A sandbox or host permission prompt is an environment requirement. Do not ask the same question again in chat.
 
 ### Plugin Auto-Suggestion
@@ -63,6 +63,19 @@ These rules apply in every project unless a project-local `AGENTS.md` overrides 
 - Update the code map in the same change when you add, remove, rename, or move a module.
 - Use the shared UI component for a repeated element. Do not restyle a copy for one page.
 - Skip a rule only in a file with a `bp-exception: <rule ID> <reason>` comment. `$vistoriador` lists the violations of a project.
+
+### Delivery
+- Edit files in the current folder and branch. Do not ask before you edit, create, or delete a file that the task needs.
+- Before the first edit, run `git status --porcelain`. Note each file that already has changes.
+- Follow this order for every change: modify, test, validate, deliver.
+- Test: run the project's test, typecheck, and lint commands.
+- Validate: read the diff. Check each requested change with evidence, such as a command result or a file read.
+- Deliver: if test and validate pass, commit the files that this task changed on the current branch. Then report the result.
+- Stage each file by name. Do not stage a file that had changes before the task. Write a Conventional Commits message.
+- Do not commit if a check fails, a secret scan finds a hit, or HEAD is detached. Report the blocker instead.
+- If the folder is not a git repository, skip the commit. Do not run `git init`.
+- Do not ask the user whether to commit, push, or open a pull request. Do not suggest a push or a pull request.
+- Push or open a pull request only when the user types `$ship` or `$pr`, or asks for it in words. Never force-push. Never skip hooks.
 
 ### Self-Correction
 - After any code change, find and run the project's own test, typecheck, and lint commands in its manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, or the stack's equivalent). Do not assume a stack or toolchain.

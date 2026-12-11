@@ -2579,6 +2579,12 @@ decisão do dono; este plano não migra nada.
 
 **Decisões**: nova referência `code-standards.md` com IDs de regra e limites numéricos com fonte (ESLint, Biome, McCabe/NIST, Parnas, regra de três, heurística 4 da NN/g, Design Tokens 2025.10). Exceção só por comentário `bp-exception: <ID> <motivo>`. Mapa de código em `## Code map` no `ARCHITECTURE.md`. 22º comando `/vistoriador`, só leitura; `hooks/vistoria.js` faz as checagens determinísticas e `/fixproject vistoriador` corrige. Os três blocos de regras globais foram reescritos no padrão de escrita para IA, sem mudar o texto travado por teste (UI e controle de tela, Batching, menu, BLUF). Os 4 arquivos do próprio base_project acima de 500 linhas ficam para uma decisão do dono.
 
+## 63. Entrega sem pedir permissão: modificar, testar, validar, entregar (GOALS 25) (2026-12-11)
+
+**Contexto**: o dono trabalha sozinho e não quer ser perguntado, a cada mudança, sobre commit, push ou PR. As regras antigas mandavam esperar confirmação (`reviewer`, `/execgoals`, `/fixproject`) e `/pr` e `/ship` perguntavam antes de agir.
+
+**Decisões**: nova seção `Delivery` nos três blocos globais: modificar, testar, validar e, se passar, commit local dos arquivos que a tarefa mudou, na branch atual. Sem push, sem PR e sem perguntar. `/ship` e `/pr` digitados já autorizam: `/pr` sobe a branch se preciso e abre o PR pronto para revisão. Continuam parando: force-push, segredo no diff, teste falhando, HEAD solto, merge em andamento, remoto ausente. `reviewer` só redige a mensagem. O harness local passou a exigir testes verdes antes de qualquer commit em vez de uma confirmação.
+
 ---
 
 ## Decisões já tomadas (histórico, não reabrir sem motivo novo)

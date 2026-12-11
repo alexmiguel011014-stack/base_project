@@ -132,7 +132,7 @@ Arquivos: `source/claude/agents/*.md`, `source/opencode/agent/*.md` e
 |---|---|---|
 | `architect` | Planeja mudanças não-triviais. Só leitura, nunca edita. | Read-only |
 | `coder` | Aplica o plano com edições cirúrgicas e escopadas. | Read, Bash, Grep, Glob, Edit, Write |
-| `reviewer` | Roda lint/typecheck/test do próprio projeto, prepara mensagens de commit (Conventional Commits). Nunca commita sem pedido explícito. | Read, Bash, Grep, Glob |
+| `reviewer` | Roda lint/typecheck/test do próprio projeto, prepara mensagens de commit (Conventional Commits). Não roda `git commit`: quem commita é a sessão principal, depois dos checks (regra `Delivery`). | Read, Bash, Grep, Glob |
 
 `reviewer.md` também carrega a **régua de verificação de entrega** (seção "Verifying
 the delivery matches the original ask"): 4 gates em ordem — existe / é substancial (grep
@@ -171,7 +171,7 @@ Pattern: a modifier is a token the host command recognizes — the mechanism `/n
 | `/fixproject` | Corrige os achados do `/scanproject`, `/cleanproject` e/ou `/vistoriador` (rodando o que faltar primeiro), com reverificação real de cada correção antes de reportar "resolvido". |
 | `/undo` | Reverte o último lote de mudança — não commitada, arquivo novo não rastreado, ou o último commit — com confirmação em tiers separados por risco. Nunca `git reset --hard`/force-push sem um gate explícito à parte; commit já enviado é desfeito com `git revert`, nunca reescrito. |
 | `/ship` | Commita e sobe as mudanças do projeto atual pro remoto — confere prontidão (estado limpo, sem segredo, lint/teste passando, remoto configurado) antes, guia passo a passo em cada bloqueio. Nunca força push, nunca resolve conflito sozinho. |
-| `/pr` | Abre um pull request pra branch atual — rascunha título/corpo a partir do range de commits real contra a branch base, confirma antes de criar. O passo que o próprio `/ship` (passo 9) já menciona mas nunca executa. |
+| `/pr` | Abre um pull request pra branch atual — rascunha título/corpo a partir do range de commits real contra a branch base, sobe a branch se preciso e abre o PR pronto para revisão sem perguntar. Nunca faz merge. |
 | `/bootstrap` | Sincroniza com o remoto do projeto (pull se estiver atrás), depois mapeia em `graphify-out/` + `repomix-output.xml` (contexto eficiente em tokens). |
 | `/audit` | Varredura só de segurança, mais funda que o `/scanproject`: vulnerabilidades de dependência, pacotes desatualizados, secrets expostos. Usa o Strix quando instalado. |
 | `/plugins` | Lê `plugins.json`, recomenda plugins pro projeto atual, instala os escolhidos. Aceita um preset (`/plugins minimal`) que pula a etapa de recomendação. Depois de instalar uma skill de terceiro, roda `scan-skill.js` na pasta baixada antes de dizer que está pronta pra uso. |
@@ -340,7 +340,7 @@ dentro); aqui é só *o que existe*, agrupado por pra que serve.
 |---|---|---|
 | **architect** | subagente | Planeja mudança não-trivial. Só lê, nunca edita. |
 | **coder** | subagente | Aplica o plano com edição cirúrgica e escopada. |
-| **reviewer** | subagente | Roda lint/typecheck/teste do projeto, monta mensagem de commit, confere se a entrega bate com o pedido (régua de 4 níveis). Nunca commita sem pedido. |
+| **reviewer** | subagente | Roda lint/typecheck/teste do projeto, monta mensagem de commit, confere se a entrega bate com o pedido (régua de 4 níveis). Não roda `git commit`; a sessão principal commita depois dos checks. |
 | **`/scanproject`** | comando | Avalia um projeto existente contra `project-standards.md`, reporta achados. Read-only. |
 | **`/cleanproject`** | comando | Avalia organização de arquivo/pasta (arquivo morto, estrutura, duplicação), propõe reorganização. Read-only. |
 | **`/fixproject`** | comando | Corrige os achados do `/scanproject` e/ou `/cleanproject`, com reverificação real de cada correção. |
@@ -349,7 +349,7 @@ dentro); aqui é só *o que existe*, agrupado por pra que serve.
 | **`/execgoals`** | comando | Executa `GOALS.md` item por item na ordem escrita, verificando cada um antes de marcar como feito. |
 | **`/repertoire`** | comando | Pesquisa um assunto a fundo: domínio real (científico/regulatório/cultural/mídia) de um projeto antes do `/newgoal` planejar, **ou** um tópico/tendência avulso ("ouvi isso na mídia, investiga") independente de construir algo. Declara o que consegue pesquisar antes de rodar; confirma sempre. |
 | **`/ship`** | comando | Commita e sobe as mudanças pro remoto (GitHub etc.), com checagem de prontidão e guia passo a passo pra cada bloqueio (repo sem remoto, segredo detectado, lint quebrado, divergência com upstream...). Nunca força push, nunca resolve conflito sozinho. |
-| **`/pr`** | comando | Abre PR pra branch atual, título/corpo a partir do range de commits real, confirma antes de criar. |
+| **`/pr`** | comando | Abre PR pra branch atual, título/corpo a partir do range de commits real, sobe a branch se preciso e abre sem perguntar. |
 | **`/council`** | comando | Pressão-testa uma decisão difícil com 5 perspectivas de conselheiro independentes + veredito. |
 | **`/status`** | comando | Lista, só por nome, tudo que está ativo agora + versão do base_project. |
 | **Ruflo** (`ruflo`) | plugin (MCP) | Meta-orquestrador multi-agente pesado (~98 agentes especializados, memória vetorial persistente) — infraestrutura, não uma skill única. |
@@ -502,6 +502,7 @@ Codex reutilizam esse caminho compartilhado.
   idempotente e preservação de hooks/skills do usuário
 - `project-rules.test.js` — chave do projeto (worktrees compartilham), armazenamento, trava de regras protegidas, âncora e `stale`, limite do bloco, `adopt` e o hook `SessionStart` (inclui `compact`)
 - `rulesonproject-command.test.js` — contrato do comando nas 4 variantes, Tier D do `/uninstall` e matcher `compact` nos instaladores
+- `delivery-rule.test.js` — contrato da regra `Delivery` nos 3 blocos globais, nos reviewers, em `/execgoals`, `/fixproject`, `/ship` e `/pr` (sem pedido de confirmação de commit ou PR)
 - `vistoria.test.js` — checagens determinísticas do `/vistoriador` (CS1, UI1, UI3, MAP1, MAP4, `bp-exception`) e o CLI
 - `vistoriador-command.test.js` — contrato do comando nas 4 variantes, a referência `code-standards.md` e a seção `Code structure` dos três blocos de regras globais
 - `lean-agent-docs.test.js` — contrato do GOALS 21: referência ai-writing-standard idêntica nas duas cópias, executor-v1 nos quatro `newgoal`/`execgoals`, bullet BLUF uma vez em cada regra global, goal-types com o parágrafo do `check:`, regras do lint.
