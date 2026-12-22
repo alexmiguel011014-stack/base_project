@@ -1965,7 +1965,7 @@ Owner items left open by archived plans. Mark them done here.
     2. For each override marked `stale`, run `/rulesonproject` again with the same rule text.
   - check: manual — `/rulesonproject list` shows no `stale` override
 
-- [ ] **I26.5 Push the branch and open the pull request** (GOALS 26) (`manual`)
+- [x] **I26.5 Push the branch and open the pull request** (GOALS 26) (`manual`)
   - tier: user
   - gate: ask
   - after: I26.4
