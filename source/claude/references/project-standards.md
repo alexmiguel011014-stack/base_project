@@ -52,8 +52,8 @@ this is not a rigid ruler.
 ## 9. Structure
 - Folder organisation is consistent with the language/framework convention (not an
   arbitrary mix that makes navigation harder).
-- No giant file doing everything once the project has grown enough to justify splitting
-  it (a judgement of scale, not a fixed size rule).
+- No source file is above 500 lines. Modules, the code map, and UI consistency follow
+  `code-standards.md` in this folder. `/vistoriador` checks this section rule by rule.
 
 ---
 

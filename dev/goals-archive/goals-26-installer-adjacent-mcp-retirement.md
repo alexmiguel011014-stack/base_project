@@ -1,12 +1,12 @@
-# Archived plan — GOALS 24 — Installer: Adjacent MCP Retirement Corrupts opencode.jsonc
+# Archived plan — GOALS 26 — Installer: Adjacent MCP Retirement Corrupts opencode.jsonc
 
-> Status: completed; owner items I24.5 continue in root `GOALS.md` `## Owner backlog`. Archived from root `GOALS.md` on 2026-11-22.
+> Status: completed; owner items I26.5 continue in root `GOALS.md` `## Owner backlog`. Archived from root `GOALS.md` on 2026-11-22.
 > This body is a historical snapshot; keep it immutable and add future active work to root `GOALS.md`.
 
 ---
 
-<a id="goals-24-installer-adjacent-mcp-retirement"></a>
-## GOALS 24 — Installer: Adjacent MCP Retirement Corrupts opencode.jsonc (base_project fix)
+<a id="goals-26-installer-adjacent-mcp-retirement"></a>
+## GOALS 26 — Installer: Adjacent MCP Retirement Corrupts opencode.jsonc (base_project fix)
 Format: executor-v1
 
 Grounded against commit `e39172d` on 2026-11-23. `dev/scripts/install-opencode.js` refuses to write `opencode.jsonc` when `mergeConfig` retires two or more adjacent `mcp` entries and the last of them is the last member of the object. This plan adds a regression test that fails today, then replaces the per-member removal with one function that removes a whole run of members. In every block below, remove the 4-space plan indent; all other leading spaces are part of the text.
@@ -23,15 +23,15 @@ Grounded against commit `e39172d` on 2026-11-23. `dev/scripts/install-opencode.j
 
 | Stage | Items | Depends on | Can run in parallel with |
 | --- | --- | --- | --- |
-| 1 Repro and test | I24.1 | none | none |
-| 2 Fix | I24.2 | I24.1 | none |
-| 3 Docs and verification | I24.3, I24.4 | I24.2; I24.4 also needs I24.3 | none |
-| 4 Release | I24.5 | I24.4 | none |
+| 1 Repro and test | I26.1 | none | none |
+| 2 Fix | I26.2 | I26.1 | none |
+| 3 Docs and verification | I26.3, I26.4 | I26.2; I26.4 also needs I26.3 | none |
+| 4 Release | I26.5 | I26.4 | none |
 <!-- item-contract: v1 -->
 
 ### Repro and regression test
 
-- [x] **I24.1 Add the regression test and prove it fails**
+- [x] **I26.1 Add the regression test and prove it fails**
   - proof: check exit 0: new test fails, 11 others pass, only the test file changed, 2026-11-22, haiku
   - tier: light · medium
   - gate: notify
@@ -93,11 +93,11 @@ Grounded against commit `e39172d` on 2026-11-23. `dev/scripts/install-opencode.j
 
 ### Fix
 
-- [x] **I24.2 Replace removeMember with removeMembers**
+- [x] **I26.2 Replace removeMember with removeMembers**
   - proof: check exit 0: 23 tests pass, typecheck and biome clean, no removeMember( left, 2026-11-22, haiku
   - tier: light · medium
   - gate: auto
-  - after: I24.1
+  - after: I26.1
   - files: `dev/scripts/install-opencode.js` (exists)
     - Files: `dev/scripts/install-opencode.js` (exists). Anchor: Pairs 1 and 2 below. Change: one function that removes whole runs of members, and its single call site. Do not touch: `insertMembers`, `applyEdits`, `scanObject`, and every other part of `mergeConfig`.
     - Verify: the check below → exit 0
@@ -181,11 +181,11 @@ Grounded against commit `e39172d` on 2026-11-23. `dev/scripts/install-opencode.j
 
 ### Verification and release
 
-- [x] **I24.3 Record the fix in the changelog**
+- [x] **I26.3 Record the fix in the changelog**
   - proof: check exit 0, one changelog bullet added under Unreleased, 2026-11-22, haiku
   - tier: light · low
   - gate: auto
-  - after: I24.2
+  - after: I26.2
   - files: `README.md` (exists)
     - Files: `README.md` (exists). Anchor: Pair 1 below. Change: add one bullet at the top of "Unreleased". Do not touch: other bullets and releases.
     - Verify: the check below → exit 0
@@ -207,11 +207,11 @@ Grounded against commit `e39172d` on 2026-11-23. `dev/scripts/install-opencode.j
   - check: `node -e "const t=require('fs').readFileSync('README.md','utf8');process.exit(t.includes('### Unreleased\n- Fixed: the installer no longer refuses to update \x60opencode.jsonc\x60')?0:1)"` → exit 0
   - stop-if: an `old` text occurs zero times or more than once
 
-- [x] **I24.4 Run the full local verification**
+- [x] **I26.4 Run the full local verification**
   - proof: verify, harness, structure and archive checks exit 0; 204 of 205 tests pass, 0 fail, 2026-11-22, none (run by the orchestrator)
   - tier: light · low
   - gate: auto
-  - after: I24.3
+  - after: I26.3
   - files: none
     - Files: none. This item runs commands and edits nothing.
     - Verify: the check below → exit 0
@@ -225,7 +225,7 @@ Grounded against commit `e39172d` on 2026-11-23. `dev/scripts/install-opencode.j
   - check: `npm run verify && npm run test:harness && node dev/scripts/validate-goals-structure.js GOALS.md && node dev/scripts/goals-archive-index.js --check` → exit 0
   - stop-if: any command exits non-zero
 
-- I24.5 (owner items) moved unchanged to `## Owner backlog` in root `GOALS.md` on 2026-11-22.
+- I26.5 (owner items) moved unchanged to `## Owner backlog` in root `GOALS.md` on 2026-11-22.
 
 ### Explicitly out of scope
 
