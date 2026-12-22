@@ -40,6 +40,10 @@ unless the item's whole purpose is a static artifact (a config file, a `.gitigno
 Testing-area items are done only when the specific suite/assertion passes, not when a test
 file has been written.
 
+A build plan follows `code-standards.md`. It has an item that writes the `## Code map`
+section of `ARCHITECTURE.md`. If the build has a UI, an item creates the shared components
+and the layout component (UI1, UI4) before the first page item.
+
 In an executor-v1 plan, write this as the item's `check:` field: a command whose exit
 code or output proves it, or `manual — <what the user observes>` for owner work.
 

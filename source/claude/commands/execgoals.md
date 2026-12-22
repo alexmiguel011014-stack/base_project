@@ -126,8 +126,9 @@ project, one ordered item at a time — with the same before/after verification 
    zero, and never redoes something already checked off without being asked to.
 
 7. **Report**: what got built (grouped by area), what's still open and why (a decision still
-   pending, a check that failed), and the current `GOALS.md` completion count. Never commit
-   automatically — same rule as `/fixproject`; offer that `reviewer` can prepare a commit once
-   there's something worth committing, and wait for explicit confirmation.
+   pending, a check that failed), and the current `GOALS.md` completion count. Then
+   deliver by the `Delivery` rule in the global rules: if the project's tests pass, commit the files
+   this run changed in one commit on the current branch. Do not push and do not open a pull
+   request.
 
 $ARGUMENTS

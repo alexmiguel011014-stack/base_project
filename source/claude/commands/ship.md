@@ -6,6 +6,9 @@ description: Commit and push the current project's changes. Checks readiness fir
 Ship the current project's changes: verify it's actually ready, then commit and push —
 guiding through any blocker instead of failing silently or working around it.
 
+Typing `/ship` is the authorization to commit and push. Do not ask for another.
+Stop only at a blocker that this file names.
+
  ### Batching and stopping
 - Batch independent reads and checks, reuse evidence already gathered, and validate once at each area boundary. Stop after the scoped work is verified complete or a real blocker requires user input; do not speculate, retry blindly, or continue into unrelated work. Never use batching or stopping to bypass plan or safety boundaries.
 
@@ -29,8 +32,8 @@ guiding through any blocker instead of failing silently or working around it.
    on yes, continue to step 4 onward, this will be the initial commit.
 
    **Detached HEAD**: stop. Explain what it means and that a commit made here can get
-   stranded once another branch is checked out. Ask the user to `git checkout -b <name>`
-   first, or explicitly confirm they want to commit detached anyway.
+   stranded once another branch is checked out. Tell the user to run `git checkout -b <name>`
+   first. Do not commit while HEAD is detached.
 
    **Merge/rebase/cherry-pick in progress** (`.git/MERGE_HEAD`, `.git/rebase-merge`, or
    `git status` reporting unmerged paths): stop immediately, report the state verbatim,
@@ -59,8 +62,8 @@ guiding through any blocker instead of failing silently or working around it.
      high-signal patterns (`AKIA[0-9A-Z]{16}`, `sk-[a-zA-Z0-9]{20,}`, `ghp_[A-Za-z0-9]{36}`,
      a `-----BEGIN...PRIVATE KEY-----` header). Treat a hit the same as a filename match —
      exclude it from staging, name the file and line, never stage it "just this once."
-   - Flag any file over ~50MB (GitHub's soft limit) before staging — ask whether it
-     belongs in git at all, needs Git LFS, or should be added to `.gitignore` instead.
+   - Flag any file over ~50MB (GitHub's soft limit) before staging. Exclude it from
+     staging and tell the user to use Git LFS or `.gitignore`.
    - Stage by explicit name (`git add <file> <file> ...`) — never a blanket `git add -A`
      or `git add .`, so nothing unexpected rides along.
 
@@ -68,9 +71,8 @@ guiding through any blocker instead of failing silently or working around it.
    commands from its manifest (same detection the `reviewer` subagent already does). If
    something fails:
    - Report the failure plainly and stop before committing.
-   - Ask whether to proceed anyway (sometimes a checkpoint commit of known-WIP is
-     intentional) or fix first — point at `/fixproject` rather than fixing inline here,
-     this command's job is shipping, not fixing.
+   - Do not commit. Point at `/fixproject` rather than fixing inline here. This
+     command's job is shipping, not fixing.
    If everything passes, or the project has no lint/test tooling configured, continue.
 
 6. Commit:
@@ -124,8 +126,7 @@ guiding through any blocker instead of failing silently or working around it.
    just browsing github.com (including the user, the next day) the repo can look stale or
    "not updated" even though the push genuinely succeeded and the code is really on the
    remote. This exact confusion has happened for real — flag it explicitly, every time,
-   don't rely on the user already knowing how GitHub's default-branch view works. Mention
-   `/pr` as the concrete next step to open the merge — do not run it unless asked; this
+   don't rely on the user already knowing how GitHub's default-branch view works. This
    command's scope is shipping the branch, not merging it.
 
 10. Report: what was committed (message + file count), what was pushed (branch → remote,

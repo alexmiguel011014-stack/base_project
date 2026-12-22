@@ -96,12 +96,12 @@ Anything project‑specific — `graphify-out/`, `repomix-output.xml`, your `.en
 | `source/CLAUDE.md` | `~/.claude/CLAUDE.md` (delimited block) | Global rules for Claude Code |
 | `source/opencode-instructions.md` | Linked from `~/.config/opencode/opencode.jsonc` | Global rules for opencode |
 | `source/claude/agents/*.md` | `~/.claude/agents/` | `architect`, `coder`, `reviewer` subagents |
-| `source/claude/commands/*.md` | `~/.claude/commands/` | All 21 workflows — see the Commands section below |
+| `source/claude/commands/*.md` | `~/.claude/commands/` | All 22 workflows — see the Commands section below |
 | `source/opencode/agent/*.md` | `~/.config/opencode/agents/` | Same trio, opencode format |
 | `source/opencode/command/*.md` | `~/.config/opencode/commands/` | Same commands, opencode format (`dense` profile, default) |
-| `source/opencode/command-lite/*.md` | `~/.config/opencode/commands/` | Same 21 commands, flat checklist rewrite for weaker/free LLM backends (`lite` profile, opt-in — see below) |
+| `source/opencode/command-lite/*.md` | `~/.config/opencode/commands/` | Same 22 commands, flat checklist rewrite for weaker/free LLM backends (`lite` profile, opt-in — see below) |
 | `source/codex/AGENTS.md` | `~/.codex/AGENTS.md` (delimited block) | Codex-native global operating rules |
-| `source/codex/skills/*/SKILL.md` | `~/.agents/skills/` | The same 21 workflows as native Codex skills (`$scanproject`, `$wpp`, etc.) |
+| `source/codex/skills/*/SKILL.md` | `~/.agents/skills/` | The same 22 workflows as native Codex skills (`$scanproject`, `$wpp`, etc.) |
 | `source/codex/agents/*.toml` | `~/.codex/agents/` | The same `architect`, `coder`, `reviewer` roles in Codex's native format |
 | `source/codex/references/` + shared references | `~/.codex/base_project/references/` | Codex menu plus shared standards and goal types |
 | `source/opencode/mcp.json` | Merged into the `mcp` section of `~/.config/opencode/opencode.jsonc`, registered via `claude mcp add --scope user`, and merged into `~/.codex/config.toml` | Context7 only, pinned to an exact version (always on — no credentials needed). Filesystem and git left the always-on set in v1.2.0 (zero measured use, unpinned) and are optional in `/plugins`, like GitHub, which needs a real personal access token. Re-running the installer retires them only where they still have the definition base_project wrote (`source/opencode/mcp-previous.json`). |
@@ -122,7 +122,7 @@ The choice is remembered (`~/.base_project/opencode-command-profile.txt`) — re
 
 The installer also checks for (and installs if missing) the global CLI tools these rely on: `gh`, `graphify`, `repomix`, `biome`, `tsc`.
 
-21 workflows ship in total — see the Commands section below for the complete, current list.
+22 workflows ship in total — see the Commands section below for the complete, current list.
 
 **Codex invocation:** use `$scanproject`, `$newgoal`, `$ship`, `$wpp`, and so on. Enabled skills also appear in Codex's slash selector, but Codex does not support arbitrary custom top-level names like `/wpp`; custom prompt files would be namespaced under `/prompts:`. This is why the faithful Codex spelling is `$wpp`, not `/wpp`.
 
@@ -145,7 +145,7 @@ until removal is confirmed; `dev/ROADMAP.md` item 55 records the decision and th
 
 1. **architect** (read-only) — plans non-trivial changes, never edits files.
 2. **coder** — applies the plan with surgical, scoped edits.
-3. **reviewer** — runs the project's own lint/typecheck/test commands, drafts Conventional Commit messages. Never commits unless explicitly asked to.
+3. **reviewer** — runs the project's own lint/typecheck/test commands, drafts Conventional Commit messages. It does not run `git commit`; the main session commits after the checks pass (the `Delivery` rule).
 
 ---
 
@@ -165,10 +165,11 @@ The table uses Claude Code/opencode `/name` spelling. In Codex, every row has th
 | `/scanproject` | Rigorously audits an existing project against the shared `project-standards.md` checklist (identity, version control, secrets, dependencies, tests, lint/CI, basic security, structure). Read-only — reports findings, never edits. **Start here.** |
 | `/audit` | Deeper security-only pass than `/scanproject`: dependency vulnerabilities, outdated packages, exposed secrets. Uses Strix instead of a static scan if it's installed. |
 | `/cleanproject` | Deeper organization-only pass than `/scanproject`: dead files, misplaced folders, duplication. Read-only — proposes a reorganization, never moves or deletes anything. |
-| `/fixproject` | Applies the fixes found by `/scanproject` and/or `/cleanproject`, with real before/after re-verification of each one — not a patch applied and assumed to work. Accepts the `cdp` modifier to verify UI behavior in a real, isolated browser over CDP. |
+| `/vistoriador` | Inspects the project against `code-standards.md`: files above 500 lines, functions above 50 lines, module boundaries, the `## Code map` in `ARCHITECTURE.md`, and UI consistency (one shared component per repeated element, design tokens, the same action in the same place on every page). Lists each violation with file, line, and fix. Read-only; `/fixproject vistoriador` applies the fixes. A `bp-exception: <rule ID> <reason>` comment exempts a unique, custom element. |
+| `/fixproject` | Applies the fixes found by `/scanproject`, `/cleanproject`, and/or `/vistoriador`, with real before/after re-verification of each one — not a patch applied and assumed to work. Accepts the `cdp` modifier to verify UI behavior in a real, isolated browser over CDP. |
 | `/undo` | Reverts the most recent batch of change — uncommitted edits, untracked new files, or the last commit — with confirmation tiered by risk. Never `git reset --hard` or force-push without a separate explicit gate; a pushed commit is undone with `git revert`, never rewritten. |
 | `/ship` | Commits and pushes the current project's changes. Checks readiness first (clean state, no secrets, lint/test passing, remote configured) and guides through whatever's blocking instead of a raw git error. Never force-pushes, never resolves conflicts automatically. |
-| `/pr` | Opens a pull request for the current branch — drafts the title/body from the real commit range against the base branch, confirms before creating anything. The step `/ship`'s own step 9 points at but never runs itself. |
+| `/pr` | Opens a pull request for the current branch — drafts the title/body from the real commit range against the base branch, pushes the branch if needed, and opens the PR ready for review without asking. Never merges. |
 | `/plugins` | Looks at the current project, recommends which optional plugins fit — from the catalog, the official marketplace, and the open web if nothing else covers the need — and installs the ones you pick. |
 | `/council` | Pressure-tests a hard decision through 5 independent advisor perspectives + a synthesized verdict. Always asks for confirmation first — it costs roughly 6x a single-pass answer. |
 | `/designreview` | Critiques a design — an external mockup/screenshot/URL, or a UI Claude just generated — against a research-backed rubric (Nielsen Norman heuristics, UICrit, Criticmate, UXBench). Runs a deterministic WCAG-contrast/tap-target check, then calibrates against named real-world exemplars (Stripe, Linear, Vercel, Notion — optionally with a live gallery lookup) before a global-then-local judgment pass, and reports findings ranked by severity. |
@@ -292,6 +293,8 @@ In Codex, replace `/` with `$` for the workflow rows above.
 ## 📬 Changelog
 
 ### Unreleased
+- New `Delivery` rule in the three global rule blocks: modify, test, validate, deliver. After the checks pass, the session commits the files it changed on the current branch and does not ask about commits, pushes, or pull requests. `/ship` and `/pr` run without confirmation questions when you type them. `/execgoals` and `/fixproject` commit once at the end of a run. Pushing and merging stay out of the automatic flow.
+- New `/vistoriador` (22nd command) and `references/code-standards.md`: classic code rules with numeric limits (500-line files, 50-line functions, complexity 10), modules with one entry point, a `## Code map` in `ARCHITECTURE.md`, and UI consistency rules, with a `bp-exception` comment for unique elements. The three global rule blocks were rewritten to the AI writing standard and gained a short `Code structure` section.
 - New `/rulesonproject` (21st command): per-project rule overrides saved outside the project and printed by the SessionStart hook, which now also runs after a compaction. Safety rules need a separate confirmation. `/uninstall` keeps the overrides with your other data (Tier D).
 - `/execgoals` and `/fixproject` accept the opt-in `cdp` modifier for UI verification in a real, isolated browser over CDP
 - Executor-v1 plans (GOALS 21): `/newgoal` writes AI-only items with a tier, a gate and a runnable `check:`; `/execgoals` dispatches each item to a cheaper model, checks it itself and escalates on failure; a new AI-facing writing standard (paraphrased from ASD-STE100) with `npm run lint:ai-style` / `report:ai-style`; replies lead with the answer (BLUF). Existing plans are unchanged.

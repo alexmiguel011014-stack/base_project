@@ -534,7 +534,7 @@ if [ -d "$OPENCODE_REFERENCES_SRC_DIR" ]; then
 fi
 
 # ---------------------------------------------------------------------
-# 8d-2. Codex-native projection: AGENTS.md, 21 skills, 3 subagents,
+# 8d-2. Codex-native projection: AGENTS.md, 22 skills, 3 subagents,
 #       references, catalog, and hooks. One Node implementation keeps this
 #       behavior identical to the PowerShell installer.
 # ---------------------------------------------------------------------

@@ -609,7 +609,7 @@ if (Test-Path $opencodeReferencesSrcDir) {
 }
 
 # ---------------------------------------------------------------------
-# 8d-2. Codex-native projection: AGENTS.md, 21 skills, 3 subagents,
+# 8d-2. Codex-native projection: AGENTS.md, 22 skills, 3 subagents,
 #       references, catalog, and hooks. One cross-platform implementation keeps
 #       PowerShell and Bash installs behaviorally identical.
 # ---------------------------------------------------------------------

@@ -4,6 +4,8 @@ description: Commit and push the current project's changes (lite). Checks readin
 ---
 
 Ship the current project's changes. Follow these steps in order. Do not skip a step.
+Typing `/ship` is the authorization to commit and push. Do not ask for another.
+Stop only at a blocker that these steps name.
 
  ### Batching and stopping
 - Batch independent reads and checks, reuse evidence already gathered, and validate once at each area boundary. Stop after the scoped work is verified complete or a real blocker requires user input; do not speculate, retry blindly, or continue into unrelated work. Never use batching or stopping to bypass plan or safety boundaries.
@@ -20,7 +22,7 @@ If $ARGUMENTS is empty, ignore this step.
 
 STEP 3 — Stop conditions. Check each one. If any matches, stop and do only what it says — do not go to step 4.
 - Not a git repository → offer to run `git init`. Ask the user first. If yes, continue to step 4 (this will be the first commit).
-- Detached HEAD → stop. Tell the user a commit here can be lost. Ask them to run `git checkout -b <name>` first, or to confirm they want to commit detached anyway.
+- Detached HEAD → stop. Tell the user a commit here can be lost. Tell them to run `git checkout -b <name>` first. Do not commit while HEAD is detached.
 - A merge, rebase, or cherry-pick is in progress (`.git/MERGE_HEAD` or `.git/rebase-merge` exists, or `git status` shows unmerged paths) → stop. Show the state. Do not touch anything. This is the user's call.
 - `.git/index.lock` exists → stop. Do not delete it. Tell the user another git process may be running or may have crashed.
 - Nothing staged/unstaged/untracked, and 0 commits ahead of the remote → report "up to date, nothing to ship" and stop.
@@ -35,12 +37,12 @@ Then scan the actual content of what is left, not just filenames:
 - If `gitleaks` is installed, run `gitleaks protect --staged --no-banner`.
 - If not, search the diff for: `AKIA[0-9A-Z]{16}`, `sk-[a-zA-Z0-9]{20,}`, `ghp_[A-Za-z0-9]{36}`, a `-----BEGIN...PRIVATE KEY-----` line.
 - Any hit → remove that file too, same as a filename match. Never stage it "just this once."
-Flag any file over ~50MB. Ask the user whether it belongs in git, needs Git LFS, or should go in `.gitignore`.
+Flag any file over ~50MB. Do not stage it. Tell the user to use Git LFS or `.gitignore`.
 Stage what is left by exact filename: `git add <file> <file> ...`. Never run `git add -A` or `git add .`.
 
 STEP 5 — Quality gate.
 Find the project's own lint/typecheck/test commands from its manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, etc.) and run them.
-If something fails: report the failure plainly. Ask the user: proceed anyway, or fix first? If they want to fix first, tell them to run `/fixproject` — do not fix it yourself here.
+If something fails: report the failure plainly. Do not commit. Tell the user to run `/fixproject` — do not fix it yourself here.
 If everything passes, or there is no lint/test tooling configured, continue to step 6.
 
 STEP 6 — Commit.
@@ -64,7 +66,7 @@ Compare `git log --oneline -1` locally against the remote tip (`git ls-remote`, 
 STEP 9 — Check the default branch.
 Find the repo's real default branch: `gh repo view --json defaultBranchRef` if `gh` is available, otherwise `git remote show origin`. Never assume it is `main` or `master`.
 If the branch just pushed is NOT the default branch: this needs a clear, visible warning, not a footnote. Tell the user plainly: GitHub's repo homepage shows the default branch, so this push will not show up there until the branch is merged. The push worked — it just is not visible on the main repo page yet.
-Mention `/pr` as the way to open that merge. Do not run `/pr` yourself.
+This command ships the branch. It does not merge it.
 
 STEP 10 — Report.
 State plainly:
