@@ -106,8 +106,8 @@
       "id": "strix",
       "name": "Strix",
       "kind": "cli",
-      "summary": "Autonomous AI pentest agent — explores, exploits, and proves vulnerabilities with working PoCs instead of a static scan list. Runs sandboxed in Docker. Used by /audit when installed.",
-      "recommend_if": "The project handles auth, payments, or user data, or the user wants deeper coverage than npm audit / gitleaks for /audit.",
+      "summary": "Autonomous AI pentest agent — explores, exploits, and proves vulnerabilities with working PoCs instead of a static scan list. Runs sandboxed in Docker. Use it for deeper security coverage.",
+      "recommend_if": "The project handles auth, payments, or user data, or the user wants deeper coverage than npm audit / gitleaks.",
       "source": "https://github.com/usestrix/strix",
       "requires": ["Docker running locally"],
       "install": {
@@ -160,8 +160,8 @@
       "id": "styleseed",
       "name": "StyleSeed",
       "kind": "skill",
-      "summary": "Design-judgment engine — 74 rules plus a 0-100 scored render/score/revise gate (not just a rule dump), with reference-compiled brand skins for Stripe/Linear/Vercel/Notion/Toss. Built specifically for Claude Code/Cursor. The generation-side counterpart to /designreview's critique: this is what actually fixes a flagged design well.",
-      "recommend_if": "The project has a UI and /designreview (or the user) found design problems worth fixing, not just critiquing — or an AI-generated screen looks generic and needs to stop.",
+      "summary": "Design-judgment engine — 74 rules plus a 0-100 scored render/score/revise gate (not just a rule dump), with reference-compiled brand skins for Stripe/Linear/Vercel/Notion/Toss. Built specifically for Claude Code/Cursor. The generation-side counterpart to a design critique: this is what actually fixes a flagged design well.",
+      "recommend_if": "The project has a UI and the user found design problems worth fixing, not just critiquing — or an AI-generated screen looks generic and needs to stop.",
       "source": "https://github.com/bitjaru/styleseed",
       "claude_only": true,
       "claude": { "command": "npx", "args": ["-y", "skills", "add", "bitjaru/styleseed"] }
@@ -171,7 +171,7 @@
       "name": "UX/UI Agent Skills",
       "kind": "skill",
       "summary": "138-design-system reference library plus DTCG design tokens, component specs, WCAG 2.2 audit, and code generation across any framework (React, Vue, SwiftUI, and more). Broader and more code-generation-focused than StyleSeed — pick this when the fix targets a framework StyleSeed doesn't, or the real need is a full design-token pipeline.",
-      "recommend_if": "The project has a UI and /designreview (or the user) found design problems worth fixing in a framework StyleSeed doesn't target, or needs a real DTCG token pipeline rather than just visual polish.",
+      "recommend_if": "The project has a UI and the user found design problems worth fixing in a framework StyleSeed doesn't target, or needs a real DTCG token pipeline rather than just visual polish.",
       "source": "https://github.com/plugin87/ux-ui-agent-skills",
       "claude_only": true,
       "claude": { "command": "npx", "args": ["-y", "ux-ui-agent-skills", "init"] }

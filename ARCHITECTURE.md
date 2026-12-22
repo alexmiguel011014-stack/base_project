@@ -68,7 +68,6 @@ base_project/
 │   │   ├── mcp-servers.js            ← MCPs atuais + definições já distribuídas (source/opencode/mcp-previous.json): aposenta/atualiza só entradas que ainda são do base_project (Claude, Codex, opencode)
 │   │   ├── validate-plugins.js       ← CLI: valida source/plugins.json contra o schema (ajv)
 │   │   ├── scan-skill.js             ← CLI: scan leve de segurança pra skills de terceiro
-│   │   ├── contrast-check.js         ← CLI: contraste WCAG + tamanho mínimo de alvo de toque (usado por /designreview)
 │   │   ├── validate-goals-structure.js ← CLI: detecta IDs duplicados, fences Mermaid abertas e contrato executor-v1 em GOALS.md
 │   │   ├── ai-style-lint.js            ← CLI: `--enforce` valida textos convertidos; `--report` conta os textos verificados
 │   │   ├── goals-archive-index.js    ← CLI: --check/--write da coluna de checksums de dev/goals-archive/README.md
@@ -173,10 +172,8 @@ Pattern: a modifier is a token the host command recognizes — the mechanism `/n
 | `/ship` | Commita e sobe as mudanças do projeto atual pro remoto — confere prontidão (estado limpo, sem segredo, lint/teste passando, remoto configurado) antes, guia passo a passo em cada bloqueio. Nunca força push, nunca resolve conflito sozinho. |
 | `/pr` | Abre um pull request pra branch atual — rascunha título/corpo a partir do range de commits real contra a branch base, sobe a branch se preciso e abre o PR pronto para revisão sem perguntar. Nunca faz merge. |
 | `/bootstrap` | Sincroniza com o remoto do projeto (pull se estiver atrás), depois mapeia em `graphify-out/` + `repomix-output.xml` (contexto eficiente em tokens). |
-| `/audit` | Varredura só de segurança, mais funda que o `/scanproject`: vulnerabilidades de dependência, pacotes desatualizados, secrets expostos. Usa o Strix quando instalado. |
 | `/plugins` | Lê `plugins.json`, recomenda plugins pro projeto atual, instala os escolhidos. Aceita um preset (`/plugins minimal`) que pula a etapa de recomendação. Depois de instalar uma skill de terceiro, roda `scan-skill.js` na pasta baixada antes de dizer que está pronta pra uso. |
 | `/council` | Pressão-testa uma decisão difícil através de 5 perspectivas de conselheiro independentes + veredito sintetizado. Sempre pede confirmação antes — custa ~6x uma resposta de passada única. |
-| `/designreview` | Critica um design (mockup/screenshot/URL externo, ou algo que o próprio Claude acabou de gerar) contra uma rubrica com base em pesquisa. Roda o check determinístico de contraste WCAG/alvo de toque (`contrast-check.js`) primeiro, depois julgamento global-antes-local. |
 | `/wpp` | Mostra o menu "o que você deseja fazer agora?" sob demanda (mesmo conteúdo que aparece automaticamente só no início de sessão; depois de uma tarefa nunca aparece sozinho). |
 | `/status` | Mostra a versão do base_project e uma lista simples (só nomes) de tudo que está ativo agora — agentes, comandos, hooks, plugins instalados. |
 | `/usagebp` / `$usagebp` | Lê o ledger de uso local (escrito pelo hook `usage-log`) e reporta o que foi instalado mas nunca usado, o que é usado e onde, o que está falhando, além de uma fila priorizada de diagnóstico. Também compara dois baselines anotados, sem tratar menor consumo de token como sucesso isolado. Cobre Claude Code e Codex quando os hooks estão ativos; atividade do opencode não é rastreada. |
@@ -255,7 +252,7 @@ apontam pra ele em vez de duplicar a lista.
 os installers. Ele preserva conteúdo do usuário e instala seis superfícies coerentes:
 
 1. bloco delimitado de regras em `~/.codex/AGENTS.md`;
-2. 21 skills em `~/.agents/skills/`;
+2. 20 skills em `~/.agents/skills/`;
 3. três subagentes TOML em `~/.codex/agents/`;
 4. referências e catálogo em `~/.codex/base_project/`;
 5. hooks mesclados em `~/.codex/hooks.json`;
@@ -311,9 +308,8 @@ dentro); aqui é só *o que existe*, agrupado por pra que serve.
 | **Emil Kowalski — Design Engineering** (`emil-design-eng`) | plugin (skill, 10 sub-skills) | Animação/polish de componente: easing customizado, transições <300ms, critério de revisão de design engineer sênior. |
 | **Impeccable** (`impeccable`) | plugin (skill) | Sistema anti-"design genérico de IA" — 23 comandos, dezenas de regras determinísticas (gradiente roxo, cartão aninhado, etc.). |
 | **Taste Skill** (`taste-skill`) | plugin (skill) | Define direção de design a partir do briefing antes de tocar em código — evita hero centralizado, gradiente roxo, emoji em excesso. |
-| **StyleSeed** (`styleseed`) | plugin (skill) | Engine de julgamento de design — 74 regras + gate pontuado (0-100) de render/score/revise, com skins de referência compiladas de Stripe/Linear/Vercel/Notion/Toss. Contraparte de geração do `/designreview`: corrige de verdade o que foi criticado. |
+| **StyleSeed** (`styleseed`) | plugin (skill) | Engine de julgamento de design — 74 regras + gate pontuado (0-100) de render/score/revise, com skins de referência compiladas de Stripe/Linear/Vercel/Notion/Toss. Contraparte de geração de uma crítica de design: corrige de verdade o que foi criticado. |
 | **UX/UI Agent Skills** (`ux-ui-agent-skills`) | plugin (skill) | Biblioteca de 138 design systems + tokens DTCG, specs de componente, auditoria WCAG 2.2, geração de código pra qualquer framework. Mais abrangente e focado em geração de código que o StyleSeed. |
-| **`/designreview`** | comando | Critica um design (mockup/screenshot/URL externo, ou algo que o próprio Claude acabou de gerar) contra uma rubrica com base em pesquisa. Roda `contrast-check.js` (WCAG/alvo de toque), depois calibra contra exemplares reais nomeados (Stripe/Linear/Vercel/Notion) antes do julgamento global-antes-local. |
 
 ### 🗄️ Banco de dados / infraestrutura
 | Nome | Tipo | O que faz |
@@ -325,8 +321,7 @@ dentro); aqui é só *o que existe*, agrupado por pra que serve.
 ### 🔒 Segurança
 | Nome | Tipo | O que faz |
 |---|---|---|
-| **Strix** (`strix`) | plugin (CLI) | Pentest autônomo com prova de exploração real (não só lista estática), roda isolado em Docker. Usado por `/audit` quando instalado. |
-| **`/audit`** | comando | Varredura só de segurança, mais funda que o `/scanproject`: vulnerabilidades de dependência, pacotes desatualizados, secrets expostos. Usa o Strix quando instalado. |
+| **Strix** (`strix`) | plugin (CLI) | Pentest autônomo com prova de exploração real (não só lista estática), roda isolado em Docker. Serve para cobertura de segurança mais funda. |
 | **`scan-skill.js`** | script interno | Varre uma skill de terceiro baixada em busca de padrão suspeito (comando remoto, Unicode escondido) antes de confiar nela. Roda sozinho dentro do `/plugins`. |
 
 ### 🧭 Navegador / teste de UI
@@ -496,9 +491,7 @@ Codex reutilizam esse caminho compartilhado.
   `node_modules`)
 - `validate-plugins.test.js` — o validador de schema, incluindo casos malformados de
   propósito
-- `contrast-check.test.js` — as regras de contraste WCAG e tamanho mínimo de alvo de
-  toque usadas por `/designreview`
-- `codex.test.js` — paridade nominal 21/21, frontmatter das skills, instalação
+- `codex.test.js` — paridade nominal 20/20, frontmatter das skills, instalação
   idempotente e preservação de hooks/skills do usuário
 - `project-rules.test.js` — chave do projeto (worktrees compartilham), armazenamento, trava de regras protegidas, âncora e `stale`, limite do bloco, `adopt` e o hook `SessionStart` (inclui `compact`)
 - `rulesonproject-command.test.js` — contrato do comando nas 4 variantes, Tier D do `/uninstall` e matcher `compact` nos instaladores
@@ -508,7 +501,7 @@ Codex reutilizam esse caminho compartilhado.
 - `lean-agent-docs.test.js` — contrato do GOALS 21: referência ai-writing-standard idêntica nas duas cópias, executor-v1 nos quatro `newgoal`/`execgoals`, bullet BLUF uma vez em cada regra global, goal-types com o parágrafo do `check:`, regras do lint.
 - `ui-verification-rule.test.js` — paridade byte a byte da seção `### UI verification &
   screen control` nos três blocos globais, posicionamento correto, vocabulário por runtime,
-  e que os agentes `reviewer`/variantes de `/designreview` não aceitam mais screenshot
+  e que os agentes `reviewer` não aceitam mais screenshot
   isolado como prova
 - `cdp-modifier.test.js` — contrato dos oito hosts, cláusulas da referência e fixtures de
   listener por sistema operacional

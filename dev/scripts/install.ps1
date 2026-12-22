@@ -247,7 +247,7 @@ if ($prunedHookCount -gt 0) {
 # Same for the files themselves. Only deletes what carries the managed marker,
 # mirroring Sync-Managed - a file the user wrote by hand at the same path is
 # left alone even if the name matches.
-foreach ($staleCmd in @((Join-Path $claudeCommandsDir "dashboard.md"), (Join-Path $opencodeCommandDir "dashboard.md"), (Join-Path $claudeCommandsDir "doctor.md"), (Join-Path $opencodeCommandDir "doctor.md"), (Join-Path $claudeCommandsDir "context.md"), (Join-Path $opencodeCommandDir "context.md"), (Join-Path $claudeCommandsDir "explain.md"), (Join-Path $opencodeCommandDir "explain.md"), (Join-Path $claudeCommandsDir "newproject.md"), (Join-Path $opencodeCommandDir "newproject.md"), (Join-Path $claudeCommandsDir "reviewusage.md"), (Join-Path $opencodeCommandDir "reviewusage.md"), (Join-Path $claudeCommandsDir "diario.md"), (Join-Path $opencodeCommandDir "diario.md"))) {
+foreach ($staleCmd in @((Join-Path $claudeCommandsDir "dashboard.md"), (Join-Path $opencodeCommandDir "dashboard.md"), (Join-Path $claudeCommandsDir "doctor.md"), (Join-Path $opencodeCommandDir "doctor.md"), (Join-Path $claudeCommandsDir "context.md"), (Join-Path $opencodeCommandDir "context.md"), (Join-Path $claudeCommandsDir "explain.md"), (Join-Path $opencodeCommandDir "explain.md"), (Join-Path $claudeCommandsDir "newproject.md"), (Join-Path $opencodeCommandDir "newproject.md"), (Join-Path $claudeCommandsDir "reviewusage.md"), (Join-Path $opencodeCommandDir "reviewusage.md"), (Join-Path $claudeCommandsDir "diario.md"), (Join-Path $opencodeCommandDir "diario.md"), (Join-Path $claudeCommandsDir "audit.md"), (Join-Path $opencodeCommandDir "audit.md"), (Join-Path $claudeCommandsDir "designreview.md"), (Join-Path $opencodeCommandDir "designreview.md"))) {
     if (-not (Test-Path $staleCmd)) { continue }
     if ((Read-Utf8NoBom $staleCmd) -match 'base_project:managed') {
         Remove-Item $staleCmd -Force
@@ -559,12 +559,12 @@ if (Test-Path $scanSkillSrc) {
 }
 
 # ---------------------------------------------------------------------
-# 8c-2. contrast-check.js - deterministic WCAG contrast/tap-target pre-check used
-# by /designreview before spending an LLM pass on judgment calls. See ROADMAP item 28.
+# 8c-2. Retired: contrast-check.js shipped with /designreview (removed in GOALS 27).
 # ---------------------------------------------------------------------
-$contrastCheckSrc = Join-Path $repoRoot "dev\scripts\contrast-check.js"
-if (Test-Path $contrastCheckSrc) {
-    Sync-Managed -SrcFile $contrastCheckSrc -DestFile (Join-Path $claudeScriptsDir "contrast-check.js")
+$staleContrastCheck = Join-Path $claudeScriptsDir "contrast-check.js"
+if ((Test-Path $staleContrastCheck) -and ((Read-Utf8NoBom $staleContrastCheck) -match 'base_project:managed')) {
+    Remove-Item $staleContrastCheck -Force
+    Write-Ok "removed stale script: $staleContrastCheck"
 }
 
 # ---------------------------------------------------------------------
@@ -609,7 +609,7 @@ if (Test-Path $opencodeReferencesSrcDir) {
 }
 
 # ---------------------------------------------------------------------
-# 8d-2. Codex-native projection: AGENTS.md, 22 skills, 3 subagents,
+# 8d-2. Codex-native projection: AGENTS.md, 20 skills, 3 subagents,
 #       references, catalog, and hooks. One cross-platform implementation keeps
 #       PowerShell and Bash installs behaviorally identical.
 # ---------------------------------------------------------------------

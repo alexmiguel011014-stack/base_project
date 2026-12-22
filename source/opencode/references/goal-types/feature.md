@@ -46,9 +46,9 @@ registered actually works.
 
 ## Worked example
 
-- [ ] Design: `/designreview` reuses `ReportFindings`'s existing shape instead of inventing a
+- [ ] Design: `/vistoriador` reuses `ReportFindings`'s existing shape instead of inventing a
   new report format — done when: the design decision is written down before any file exists.
-- [ ] New files: `source/claude/commands/designreview.md` + `source/opencode/command/`
+- [ ] New files: `source/claude/commands/vistoriador.md` + `source/opencode/command/`
   mirror — done when: both files exist and both engines can invoke the command.
 - [ ] Registration: `command-menu.md` (both engines), `status.md`, `dev/ROADMAP.md` — done
   when: all three actually mention it, checked directly, not assumed from the PR diff.

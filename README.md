@@ -96,12 +96,12 @@ Anything project‑specific — `graphify-out/`, `repomix-output.xml`, your `.en
 | `source/CLAUDE.md` | `~/.claude/CLAUDE.md` (delimited block) | Global rules for Claude Code |
 | `source/opencode-instructions.md` | Linked from `~/.config/opencode/opencode.jsonc` | Global rules for opencode |
 | `source/claude/agents/*.md` | `~/.claude/agents/` | `architect`, `coder`, `reviewer` subagents |
-| `source/claude/commands/*.md` | `~/.claude/commands/` | All 22 workflows — see the Commands section below |
+| `source/claude/commands/*.md` | `~/.claude/commands/` | All 20 workflows — see the Commands section below |
 | `source/opencode/agent/*.md` | `~/.config/opencode/agents/` | Same trio, opencode format |
 | `source/opencode/command/*.md` | `~/.config/opencode/commands/` | Same commands, opencode format (`dense` profile, default) |
-| `source/opencode/command-lite/*.md` | `~/.config/opencode/commands/` | Same 22 commands, flat checklist rewrite for weaker/free LLM backends (`lite` profile, opt-in — see below) |
+| `source/opencode/command-lite/*.md` | `~/.config/opencode/commands/` | Same 20 commands, flat checklist rewrite for weaker/free LLM backends (`lite` profile, opt-in — see below) |
 | `source/codex/AGENTS.md` | `~/.codex/AGENTS.md` (delimited block) | Codex-native global operating rules |
-| `source/codex/skills/*/SKILL.md` | `~/.agents/skills/` | The same 22 workflows as native Codex skills (`$scanproject`, `$wpp`, etc.) |
+| `source/codex/skills/*/SKILL.md` | `~/.agents/skills/` | The same 20 workflows as native Codex skills (`$scanproject`, `$wpp`, etc.) |
 | `source/codex/agents/*.toml` | `~/.codex/agents/` | The same `architect`, `coder`, `reviewer` roles in Codex's native format |
 | `source/codex/references/` + shared references | `~/.codex/base_project/references/` | Codex menu plus shared standards and goal types |
 | `source/opencode/mcp.json` | Merged into the `mcp` section of `~/.config/opencode/opencode.jsonc`, registered via `claude mcp add --scope user`, and merged into `~/.codex/config.toml` | Context7 only, pinned to an exact version (always on — no credentials needed). Filesystem and git left the always-on set in v1.2.0 (zero measured use, unpinned) and are optional in `/plugins`, like GitHub, which needs a real personal access token. Re-running the installer retires them only where they still have the definition base_project wrote (`source/opencode/mcp-previous.json`). |
@@ -122,7 +122,7 @@ The choice is remembered (`~/.base_project/opencode-command-profile.txt`) — re
 
 The installer also checks for (and installs if missing) the global CLI tools these rely on: `gh`, `graphify`, `repomix`, `biome`, `tsc`.
 
-22 workflows ship in total — see the Commands section below for the complete, current list.
+20 workflows ship in total — see the Commands section below for the complete, current list.
 
 **Codex invocation:** use `$scanproject`, `$newgoal`, `$ship`, `$wpp`, and so on. Enabled skills also appear in Codex's slash selector, but Codex does not support arbitrary custom top-level names like `/wpp`; custom prompt files would be namespaced under `/prompts:`. This is why the faithful Codex spelling is `$wpp`, not `/wpp`.
 
@@ -163,7 +163,6 @@ The table uses Claude Code/opencode `/name` spelling. In Codex, every row has th
 | `/repertoire` | Researches a subject in depth — a project's real-world domain (scientific evidence, regulatory/legal, cultural, media discourse) feeding `/newgoal`, or a standalone topic/trend/claim you want investigated on its own. States its search limits (live web, no paid databases) before running; confirms every time. |
 | `/execgoals` | Executes one active plan of `GOALS.md` item by item (`/execgoals 21` picks plan 21) and reads only that plan. Executor-v1 items go to `coder` at the item's tier; the command runs each `check:` itself, retries once, escalates one tier, then stops and reports. Older plans keep the `architect`/`coder` workflow. Runs a structural GOALS check after each edit batch, resumes safely if interrupted, and accepts the `cdp` modifier for real-browser UI verification over CDP. |
 | `/scanproject` | Rigorously audits an existing project against the shared `project-standards.md` checklist (identity, version control, secrets, dependencies, tests, lint/CI, basic security, structure). Read-only — reports findings, never edits. **Start here.** |
-| `/audit` | Deeper security-only pass than `/scanproject`: dependency vulnerabilities, outdated packages, exposed secrets. Uses Strix instead of a static scan if it's installed. |
 | `/cleanproject` | Deeper organization-only pass than `/scanproject`: dead files, misplaced folders, duplication. Read-only — proposes a reorganization, never moves or deletes anything. |
 | `/vistoriador` | Inspects the project against `code-standards.md`: files above 500 lines, functions above 50 lines, module boundaries, the `## Code map` in `ARCHITECTURE.md`, and UI consistency (one shared component per repeated element, design tokens, the same action in the same place on every page). Lists each violation with file, line, and fix. Read-only; `/fixproject vistoriador` applies the fixes. A `bp-exception: <rule ID> <reason>` comment exempts a unique, custom element. |
 | `/fixproject` | Applies the fixes found by `/scanproject`, `/cleanproject`, and/or `/vistoriador`, with real before/after re-verification of each one — not a patch applied and assumed to work. Accepts the `cdp` modifier to verify UI behavior in a real, isolated browser over CDP. |
@@ -172,7 +171,6 @@ The table uses Claude Code/opencode `/name` spelling. In Codex, every row has th
 | `/pr` | Opens a pull request for the current branch — drafts the title/body from the real commit range against the base branch, pushes the branch if needed, and opens the PR ready for review without asking. Never merges. |
 | `/plugins` | Looks at the current project, recommends which optional plugins fit — from the catalog, the official marketplace, and the open web if nothing else covers the need — and installs the ones you pick. |
 | `/council` | Pressure-tests a hard decision through 5 independent advisor perspectives + a synthesized verdict. Always asks for confirmation first — it costs roughly 6x a single-pass answer. |
-| `/designreview` | Critiques a design — an external mockup/screenshot/URL, or a UI Claude just generated — against a research-backed rubric (Nielsen Norman heuristics, UICrit, Criticmate, UXBench). Runs a deterministic WCAG-contrast/tap-target check, then calibrates against named real-world exemplars (Stripe, Linear, Vercel, Notion — optionally with a live gallery lookup) before a global-then-local judgment pass, and reports findings ranked by severity. |
 | `/status` | Shows the base_project version and a plain name-only list of everything currently active on this machine (agents, commands, hooks, plugins). No explanations. |
 | `/usagebp` | Reads the local usage ledger and reports what's actually being used: installed-but-never-touched tools, what's used and where, what's failing, what's slow, plus a prioritized diagnostic queue. It can compare two annotated baselines without treating lower token use as success by itself. Covers Claude Code and Codex when their hooks are active; opencode activity isn't tracked. |
 | `/update` | Checks whether base_project itself has a newer version on GitHub and, on confirmation, pulls it and re-runs the installer. Never touches an unrelated project. |
@@ -279,7 +277,6 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 | Install | `powershell -File dev/scripts/install.ps1` (Win) / `bash dev/scripts/install.sh` (Mac/Linux) |
 | Update | `git pull` + re-run install |
 | Scan project | `/scanproject` |
-| Audit security | `/audit` |
 | Manage plugins | `/plugins` |
 | Pressure-test a decision | `/council` |
 | Map project context | `/bootstrap` |
@@ -293,6 +290,7 @@ In Codex, replace `/` with `$` for the workflow rows above.
 ## 📬 Changelog
 
 ### Unreleased
+- Removed: `/audit` and `/designreview`. They had no use in four months. Use the native `/security-review` and the `impeccable` plugin instead. The installer deletes the old copies.
 - New `Delivery` rule in the three global rule blocks: modify, test, validate, deliver. After the checks pass, the session commits the files it changed on the current branch and does not ask about commits, pushes, or pull requests. `/ship` and `/pr` run without confirmation questions when you type them. `/execgoals` and `/fixproject` commit once at the end of a run. Pushing and merging stay out of the automatic flow.
 - New `/vistoriador` (22nd command) and `references/code-standards.md`: classic code rules with numeric limits (500-line files, 50-line functions, complexity 10), modules with one entry point, a `## Code map` in `ARCHITECTURE.md`, and UI consistency rules, with a `bp-exception` comment for unique elements. The three global rule blocks were rewritten to the AI writing standard and gained a short `Code structure` section.
 - Fixed: the installer no longer refuses to update `opencode.jsonc` when it retires two or more neighboring MCP entries, such as the old `filesystem` and `git` entries at the end of the list; before, it printed a parse error and left the file untouched

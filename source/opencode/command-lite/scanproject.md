@@ -13,7 +13,7 @@ STEP 2 — Check each section for real, don't assume from the stack alone:
 - Look for a CI pipeline file and read what it actually runs.
 - Run the project's own lint/typecheck/test commands if they exist. Read the real output.
 - For dangerous code patterns (unsanitized `eval`, remote-exec pipes, obfuscated strings, zero-width Unicode): run `node ~/.config/opencode/base_project/scripts/scan-skill.js .`. If the script is missing, grep manually for `eval(`, `child_process` exec with string interpolation, and `curl | sh` patterns.
-- `/audit` goes deeper on security (gitleaks/trufflehog/strix, outdated packages) — mention it as a follow-up, this pass is a quick check only.
+- This pass is a quick security check only. Mention the native `/security-review` for a deeper review.
 
 STEP 3 — Score each item `ok` / `missing` / `broken`, with severity `critical` / `medium` / `low`, and file/line when applicable.
 

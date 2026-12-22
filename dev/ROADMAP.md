@@ -2587,6 +2587,14 @@ decisão do dono; este plano não migra nada.
 
 ---
 
+## 64. Catálogo enxuto: /audit e /designreview removidos (GOALS 27) (2026-12-22)
+
+**Contexto**: o ledger de uso cobre 374 sessões, de 17/08/2026 a 22/12/2026, e mostra que `/newgoal`, `/execgoals`, `/ship` e `/pr` concentram quase todo o uso.
+
+**Decisões**: `/audit` (0 prompts digitados) e `/designreview` (2 prompts, ambos em 20/08/2026) saíram do catálogo, que passou de 22 para 20 comandos nos quatro runtimes. No lugar ficam o `/security-review` nativo com `npm audit` no CI, e o plugin `impeccable` (modos critique e audit) com `frontend-design`. Os instaladores removem as cópias antigas desses dois comandos, mas só as que têm o marcador `base_project:managed`.
+
+---
+
 ## Decisões já tomadas (histórico, não reabrir sem motivo novo)
 
 - **Zero pegada no repositório do projeto instalado** — nada é escrito dentro do projeto

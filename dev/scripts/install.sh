@@ -269,7 +269,7 @@ fi
 #     file written by hand at the same path is left alone even if the name matches.
 # ---------------------------------------------------------------------
 # Same list as install.ps1 (doctor/context/explain were briefly shipped as commands).
-for stale_name in dashboard doctor context explain newproject reviewusage diario; do
+for stale_name in dashboard doctor context explain newproject reviewusage diario audit designreview; do
   for stale_cmd in "$CLAUDE_COMMANDS_DIR/$stale_name.md" "$OPENCODE_COMMAND_DIR/$stale_name.md"; do
     [ -f "$stale_cmd" ] || continue
     if grep -q 'base_project:managed' "$stale_cmd"; then
@@ -467,13 +467,11 @@ if [ -f "$SCAN_SKILL_SRC" ]; then
     sync_managed "$SCAN_SKILL_SRC" "$CLAUDE_SCRIPTS_DIR/scan-skill.js"
 fi
 
-# ---------------------------------------------------------------------
-# 8c-2. contrast-check.js - deterministic WCAG contrast/tap-target pre-check used
-# by /designreview before spending an LLM pass on judgment calls. See ROADMAP item 28.
-# ---------------------------------------------------------------------
-CONTRAST_CHECK_SRC="$SCRIPT_DIR/contrast-check.js"
-if [ -f "$CONTRAST_CHECK_SRC" ]; then
-    sync_managed "$CONTRAST_CHECK_SRC" "$CLAUDE_SCRIPTS_DIR/contrast-check.js"
+# 8c-2. Retired: contrast-check.js shipped with /designreview (removed in GOALS 27).
+STALE_CONTRAST_CHECK="$CLAUDE_SCRIPTS_DIR/contrast-check.js"
+if [ -f "$STALE_CONTRAST_CHECK" ] && grep -q 'base_project:managed' "$STALE_CONTRAST_CHECK"; then
+    rm -f "$STALE_CONTRAST_CHECK"
+    ok "removed stale script: $STALE_CONTRAST_CHECK"
 fi
 
 # ---------------------------------------------------------------------
@@ -534,7 +532,7 @@ if [ -d "$OPENCODE_REFERENCES_SRC_DIR" ]; then
 fi
 
 # ---------------------------------------------------------------------
-# 8d-2. Codex-native projection: AGENTS.md, 22 skills, 3 subagents,
+# 8d-2. Codex-native projection: AGENTS.md, 20 skills, 3 subagents,
 #       references, catalog, and hooks. One Node implementation keeps this
 #       behavior identical to the PowerShell installer.
 # ---------------------------------------------------------------------

@@ -112,7 +112,6 @@ jobs:
           test -f "$CLAUDE_HOME/base_project/hooks/project-rules.js"
           node -e "const settings = JSON.parse(require('fs').readFileSync(process.env.CLAUDE_HOME + '/settings.json', 'utf8')); const groups = settings.hooks.SessionStart.filter((group) => group.hooks.some((entry) => entry.command.includes('base_project/hooks/session-start-git-context.js'))); if (groups.length !== 1 || groups[0].matcher !== 'startup|resume|clear|compact') process.exit(1)"
           test -f "$CLAUDE_HOME/base_project/scripts/scan-skill.js"
-          test -f "$CLAUDE_HOME/base_project/scripts/contrast-check.js"
           test -f "$CLAUDE_HOME/base_project/scripts/validate-goals-structure.js"
           test -f "$CLAUDE_HOME/base_project/hooks/usage-log.js"
           test -f "$CLAUDE_HOME/base_project/references/project-standards.md"
@@ -133,7 +132,6 @@ jobs:
           test -f "$CLAUDE_HOME/commands/updates.md"
           test -f "$CLAUDE_HOME/commands/uninstall.md"
           test -f "$CLAUDE_HOME/commands/bootstrap.md"
-          test -f "$CLAUDE_HOME/commands/audit.md"
           test -f "$CLAUDE_HOME/commands/council.md"
           test -f "$CLAUDE_HOME/commands/plugins.md"
           test -f "$CLAUDE_HOME/commands/ship.md"
@@ -142,7 +140,6 @@ jobs:
           test -f "$CLAUDE_HOME/commands/newgoal.md"
           test -f "$CLAUDE_HOME/commands/repertoire.md"
           test -f "$CLAUDE_HOME/commands/execgoals.md"
-          test -f "$CLAUDE_HOME/commands/designreview.md"
           test -f "$CLAUDE_HOME/commands/usagebp.md"
           test -f "$OPENCODE_HOME/opencode.jsonc"
           test -f "$OPENCODE_HOME/base_project/plugins.json"
@@ -162,7 +159,6 @@ jobs:
           test -f "$OPENCODE_HOME/commands/updates.md"
           test -f "$OPENCODE_HOME/commands/uninstall.md"
           test -f "$OPENCODE_HOME/commands/bootstrap.md"
-          test -f "$OPENCODE_HOME/commands/audit.md"
           test -f "$OPENCODE_HOME/commands/council.md"
           test -f "$OPENCODE_HOME/commands/plugins.md"
           test -f "$OPENCODE_HOME/commands/ship.md"
@@ -171,7 +167,6 @@ jobs:
           test -f "$OPENCODE_HOME/commands/newgoal.md"
           test -f "$OPENCODE_HOME/commands/repertoire.md"
           test -f "$OPENCODE_HOME/commands/execgoals.md"
-          test -f "$OPENCODE_HOME/commands/designreview.md"
           test -f "$OPENCODE_HOME/commands/usagebp.md"
           test -f "$BASE_PROJECT_CODEX_ROOT/AGENTS.md"
           test -f "$BASE_PROJECT_CODEX_ROOT/agents/reviewer.toml"
@@ -220,7 +215,6 @@ jobs:
             (Join-Path $claudeHome "base_project\hooks\session-start-git-context.js"),
             (Join-Path $claudeHome "base_project\hooks\project-rules.js"),
             (Join-Path $claudeHome "base_project\scripts\scan-skill.js"),
-            (Join-Path $claudeHome "base_project\scripts\contrast-check.js"),
             (Join-Path $claudeHome "base_project\scripts\validate-goals-structure.js"),
             (Join-Path $claudeHome "base_project\hooks\usage-log.js"),
             (Join-Path $claudeHome "base_project\references\project-standards.md"),
@@ -241,7 +235,6 @@ jobs:
             (Join-Path $claudeHome "commands\updates.md"),
             (Join-Path $claudeHome "commands\uninstall.md"),
             (Join-Path $claudeHome "commands\bootstrap.md"),
-            (Join-Path $claudeHome "commands\audit.md"),
             (Join-Path $claudeHome "commands\council.md"),
             (Join-Path $claudeHome "commands\plugins.md"),
             (Join-Path $claudeHome "commands\ship.md"),
@@ -250,7 +243,6 @@ jobs:
             (Join-Path $claudeHome "commands\newgoal.md"),
             (Join-Path $claudeHome "commands\repertoire.md"),
             (Join-Path $claudeHome "commands\execgoals.md"),
-            (Join-Path $claudeHome "commands\designreview.md"),
             (Join-Path $claudeHome "commands\usagebp.md"),
             (Join-Path $opencodeHome "opencode.jsonc"),
             (Join-Path $opencodeHome "base_project\plugins.json"),
@@ -270,7 +262,6 @@ jobs:
             (Join-Path $opencodeHome "commands\updates.md"),
             (Join-Path $opencodeHome "commands\uninstall.md"),
             (Join-Path $opencodeHome "commands\bootstrap.md"),
-            (Join-Path $opencodeHome "commands\audit.md"),
             (Join-Path $opencodeHome "commands\council.md"),
             (Join-Path $opencodeHome "commands\plugins.md"),
             (Join-Path $opencodeHome "commands\ship.md"),
@@ -279,7 +270,6 @@ jobs:
             (Join-Path $opencodeHome "commands\newgoal.md"),
             (Join-Path $opencodeHome "commands\repertoire.md"),
             (Join-Path $opencodeHome "commands\execgoals.md"),
-            (Join-Path $opencodeHome "commands\designreview.md"),
             (Join-Path $opencodeHome "commands\usagebp.md"),
             (Join-Path $env:BASE_PROJECT_CODEX_ROOT "AGENTS.md"),
             (Join-Path $env:BASE_PROJECT_CODEX_ROOT "agents\reviewer.toml"),

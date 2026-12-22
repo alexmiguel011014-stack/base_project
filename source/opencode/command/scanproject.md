@@ -22,9 +22,7 @@ never edit files in this command.
      directly — it implements the same rules and is already tested. If the script is
      missing, fall back to grepping for `eval(`, `child_process` exec with string
      interpolation, and `curl | sh` patterns manually.
-   - Note: `/audit` goes deeper on the security axis (gitleaks/trufflehog/strix for
-     secret scanning, outdated packages). §8 here is a quick pass — run `/audit`
-     separately if you want the full picture.
+   - Note: §8 here is a quick pass. For a deeper review, run the native `/security-review` on the diff, or run `npm audit` and `gitleaks`.
 
 3. Score each checklist item as `ok` / `missing` / `broken`, with severity (`critical` /
    `medium` / `low`) and file/line when applicable — same shape `reviewer` already uses

@@ -24,22 +24,8 @@ const REVIEWER_FILES = [
   ["source", "codex", "agents", "reviewer.toml"],
 ];
 
-const DESIGNREVIEW_FILES = [
-  ["source", "claude", "commands", "designreview.md"],
-  ["source", "opencode", "command", "designreview.md"],
-  ["source", "opencode", "command-lite", "designreview.md"],
-  ["source", "codex", "skills", "designreview", "SKILL.md"],
-];
-
 function read(relativePath) {
   return fs.readFileSync(path.join(repoRoot, ...relativePath), "utf8");
-}
-
-// Whitespace-insensitive containment check: the shared clause is line-wrapped
-// differently across the dense/lite/Codex variants, so hard-wrap position must
-// not matter to this test.
-function collapsedIncludes(content, needle) {
-  return content.replace(/\s+/g, " ").includes(needle);
 }
 
 test("the shared UI-verification block is byte-identical across all three global rule files", () => {
@@ -111,16 +97,6 @@ test("no reviewer definition accepts a bare screenshot as behavioral proof anymo
       content,
       /screenshot the user provided/,
       `${relativePath.join("/")} must require a user-provided screenshot, never one taken by screen control`,
-    );
-  }
-});
-
-test("every designreview variant scopes its capture step to browser tooling, never desktop screen control", () => {
-  for (const relativePath of DESIGNREVIEW_FILES) {
-    const content = read(relativePath);
-    assert.ok(
-      collapsedIncludes(content, "never desktop screen control"),
-      `${relativePath.join("/")} must state its captures are never desktop screen control`,
     );
   }
 });
