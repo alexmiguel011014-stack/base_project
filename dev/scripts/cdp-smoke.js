@@ -563,9 +563,15 @@ function requestText(port, requestPath, timeoutMs = 2_000) {
   });
 }
 
-async function readDebugPort(profile, browser, getSpawnError, getExitDetails) {
+async function readDebugPort(
+  profile,
+  browser,
+  getSpawnError,
+  getExitDetails,
+  { getStderr = () => "", timeoutMs = READY_TIMEOUT_MS } = {},
+) {
   const activePortFile = path.join(profile, "DevToolsActivePort");
-  const deadline = Date.now() + READY_TIMEOUT_MS;
+  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const spawnError = getSpawnError();
     if (spawnError) throw spawnError;
@@ -582,11 +588,14 @@ async function readDebugPort(profile, browser, getSpawnError, getExitDetails) {
       if (port) return port;
       throw new Error("DevToolsActivePort contains an invalid port");
     } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+      // Windows reports EBUSY while Chrome is still writing the file.
+      if (error.code !== "ENOENT" && error.code !== "EBUSY") throw error;
     }
     await delay(100);
   }
-  throw new Error("Timed out waiting for DevToolsActivePort");
+  throw new Error(
+    `Timed out waiting for DevToolsActivePort; stderr: ${getStderr() || "(empty)"}`,
+  );
 }
 
 async function waitForPage(port) {
@@ -797,6 +806,7 @@ async function runSmoke(chrome, platform = process.platform) {
       browser,
       () => browserSpawnError,
       async () => ({ ...(await browserClosed), stderr: browserStderr.trim() }),
+      { getStderr: () => browserStderr.trim() },
     );
     try {
       await waitForVersion(debugPort);
@@ -888,6 +898,7 @@ if (require.main === module) {
 
 module.exports = {
   classifyLoopbackListeners,
+  readDebugPort,
   waitForVersion,
   withWindowsLoopbackProbe,
 };

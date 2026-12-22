@@ -11,6 +11,7 @@ const repoRoot = path.resolve(__dirname, "..", "..");
 const smokePath = path.join(repoRoot, "dev", "scripts", "cdp-smoke.js");
 const {
   classifyLoopbackListeners,
+  readDebugPort,
   waitForVersion,
   withWindowsLoopbackProbe,
 } = require(smokePath);
@@ -599,6 +600,30 @@ test("waitForVersion retries when /json/version appears after the first request 
       server.close((error) => (error ? reject(error) : resolve()));
     });
   }
+});
+
+const runningBrowser = { exitCode: null, signalCode: null };
+
+test("readDebugPort retries while Windows still holds DevToolsActivePort", async (t) => {
+  let reads = 0;
+  t.mock.method(fs, "readFileSync", () => {
+    reads += 1;
+    if (reads === 1) throw Object.assign(new Error("busy"), { code: "EBUSY" });
+    return "9222\n/devtools/browser/id";
+  });
+  const port = await readDebugPort("profile", runningBrowser, () => null);
+  assert.equal(port, 9222);
+  assert.equal(reads, 2);
+});
+
+test("readDebugPort includes the Chrome stderr when it times out", async () => {
+  await assert.rejects(
+    readDebugPort("missing-profile", runningBrowser, () => null, null, {
+      getStderr: () => "GPU process launch failed",
+      timeoutMs: 150,
+    }),
+    /Timed out waiting for DevToolsActivePort; stderr: GPU process launch failed/,
+  );
 });
 
 test("mutation copies fail when a host contract, runtime path, reference clause/source, or classifier guard is removed", () => {
