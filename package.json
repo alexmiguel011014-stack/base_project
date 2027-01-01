@@ -22,7 +22,7 @@
 		"verify": "npm run lint && npm run lint:ai-style && npm run typecheck && npm run validate:plugins && npm run check:unused-deps && npm test && npm run audit:prod"
 	},
 	"dependencies": {
-		"ajv": "^8.17.1",
+		"ajv": "^8.21.0",
 		"ajv-formats": "^3.0.1"
 	},
 	"devDependencies": {
